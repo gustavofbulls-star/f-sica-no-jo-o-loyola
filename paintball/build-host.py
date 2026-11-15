@@ -133,6 +133,28 @@ rep("this.nearMuambeira()&&(i=this.muambaFree()?`E — Falar com a Muambeira do 
 # --- paintball missions in the challenges panel ---
 rep("availableMissions(){if(this.discipline===", "availableMissions(){return this.__am().concat(window.__PB_MISSIONS?window.__PB_MISSIONS(this):[])}__am(){if(this.discipline===")
 rep("children:t?.question||`Conclua a atividade prática no laboratório.`", "children:e.hint||t?.question||`Conclua a atividade prática no laboratório.`")
+
+# --- round 3: story quests (McLovin / Loyola Oculta / zombies / IT), items, hooks ---
+rep("Z:Z,Vm:Vm,Ym:Ym};function Qv(e,t=ah()){", "Z:Z,Vm:Vm,Ym:Ym,by:by,gy:gy};function Qv(e,t=ah()){")
+rep("dialogChoose(e){let t=this.dialog;", "dialogChoose(e){let t=this.dialog;if(window.__JL_DLG&&t&&window.__JL_DLG(this,t,e))return;")
+rep("dialogContinue(){this.closeDialog()}", "dialogContinue(){if(window.__JL_DLGC&&this.dialog&&window.__JL_DLGC(this,this.dialog))return;this.closeDialog()}")
+rep("updatePlayer(e){", "updatePlayer(e){if(window.__JL_FREEZE&&window.__JL_FREEZE(this))return;")
+rep("toggleHatch(e=0){this.__wgc=null;", "toggleHatch(e=0){this.__wgc=null;if(window.__JL_HATCH&&window.__JL_HATCH(this,e))return;")
+rep("if(t.name===`door`&&t.targetId!==void 0){let n=this.world.doors[t.targetId];if(!n)return;", "if(t.name===`door`&&t.targetId!==void 0){let n=this.world.doors[t.targetId];if(!n)return;if(window.__JL_DOOR&&window.__JL_DOOR(this,n))return;")
+rep("(n.open||=!0,n.autoCloseAt=this.time+3.8)}}updateAutomaticDo", "(n.locked||(n.open||=!0,n.autoCloseAt=this.time+3.8))}}updateAutomaticDo")
+rep("n.updateMatrixWorld();try{this.beforeDraw(e),this.renderer.render(this.scene,n),this.renderErrorShown=!1}", "window.__JL_CAM&&window.__JL_CAM(this,n,e),n.updateMatrixWorld();try{this.beforeDraw(e),this.renderer.render(this.scene,n),this.renderErrorShown=!1}")
+rep("className:`bg-white/8 rounded-xl border border-white/15 p-3`", "className:window.__JL_MCLS?window.__JL_MCLS(e,i):`bg-white/8 rounded-xl border border-white/15 p-3`")
+rep("children:i?`✓ Desafio concluído`:`Verificar desafio`", "children:e.story?(i?`✓ Missão concluída`:e.status||`Missão em andamento`):i?`✓ Desafio concluído`:`Verificar desafio`")
+# legendary shirts (−20% health loss) + the almoxarifado key item
+rep("my=[py(", "my=[{id:`camisetaTWD`,name:`Camiseta Lendária The Walking Dead`,slot:`shirt`,legendary:!0,healthLoss:.2,needsSpeed:0,examine:`Prêmio da missão \"Sobrevivente do Ataque Zumbi do Loyola\". Camiseta preta com um zumbi aterrorizante.`},{id:`camisetaIT`,name:`Camiseta Lendária do IT`,slot:`shirt`,legendary:!0,healthLoss:.2,needsSpeed:0,examine:`Prêmio da missão \"Sobrevivi ao IT\". Camiseta cinza com o rosto do palhaço.`},py(")
+rep("var Wy={", "var Wy={camisetaTWD:`/assets/print_twd.jpg`,camisetaIT:`/assets/print_it.jpg`,")
+rep("Zy={camisetaAthletico:", "Zy={camisetaTWD:{tee:`#141414`,collar:`#141414`,paint:(e,t,n,r,i)=>r.at(e,0,1.1,()=>qy(e,i,.25,.34))},camisetaIT:{tee:`#a8aaac`,collar:`#a8aaac`,paint:(e,t,n,r,i)=>r.at(e,0,1.12,()=>qy(e,i,.26,.28))},camisetaAthletico:")
+KEY_SVG = "data:image/svg+xml;utf8," + "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='13' cy='20' r='7' fill='none' stroke='%23d9b13b' stroke-width='4'/%3E%3Cpath d='M20 20h15M30 20v6M34 20v4' stroke='%23d9b13b' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E"
+rep("var tS={", "var tS={camisetaTWD:`/assets/icon_twd.png`,camisetaIT:`/assets/icon_it.png`,chaveAlmox:`" + KEY_SVG + "`,")
+rep("function wy(e){let t=gy(e.kind)??fy(e.kind);", "function wy(e){if(e.kind===`chaveAlmox`)return`Chave do almoxarifado`;let t=gy(e.kind)??fy(e.kind);")
+rep("function Ty(e){let t=gy(e.kind)??fy(e.kind);", "function Ty(e){if(e.kind===`chaveAlmox`)return`Cópia da chave do almoxarifado que o McLovin do 1°A te deu. Abre a porta do almoxarifado, ao lado do 3°C.`;let t=gy(e.kind)??fy(e.kind);")
+rep("function Ey(e){return gy(e.kind)", "function Ey(e){return e.kind===`chaveAlmox`?`Examinar`:gy(e.kind)")
+rep("useItem(e){if(this.state!==`play`)return;let t=this.inventory[e];if(!t)return;", "useItem(e){if(this.state!==`play`)return;let t=this.inventory[e];if(!t)return;if(t.kind===`chaveAlmox`){this.examineItem(t);return}")
 mods_dir = os.path.join(ROOT, "host", "mods")
 mods_js = "\n".join(open(os.path.join(mods_dir, f), encoding="utf-8").read() for f in sorted(os.listdir(mods_dir)) if f.endswith(".js"))
 out = bootstrap.strip() + "\n" + mods_js + "\n" + s
@@ -153,6 +175,9 @@ assert SRC_JS in html
 html = html.replace(SRC_JS, new_name)
 html = html.replace("aulas, laboratório, muambeira, escola oculta e esgoto no subsolo.", "aulas, laboratório, muambeira, escola oculta, esgoto e o Paintball do Loyola.")
 open(os.path.join(PUB, "jogo.html"), "w", encoding="utf-8").write(html)
+extra = os.path.join(ROOT, "host", "extra")
+for f in os.listdir(extra):
+    shutil.copy2(os.path.join(extra, f), os.path.join(assets, f))
 for f in ("favicon.svg",):
     shutil.copy2(os.path.join(ORIG, f), os.path.join(PUB, f))
 print("patched bundle:", new_name, "paintball version:", PB_VER)
