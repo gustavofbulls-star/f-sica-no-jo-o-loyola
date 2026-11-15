@@ -1309,6 +1309,7 @@ window.__JL_MODS = function (w, scene, quality) {
   var V = function (x, y, z) { return new (T().V3)(x, y, z); };
   var ease = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
   window.__JL_CAM = function (g, cam, dt) {
+    if (under(g) > 0.02 && g.world.hiddenLantern) g.world.hiddenLantern.intensity = 0;
     if (R.cut) {
       var C = R.cut, f = C.from;
       if (C.kind === "zumbis") {
