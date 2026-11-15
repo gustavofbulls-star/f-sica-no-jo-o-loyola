@@ -155,6 +155,19 @@ rep("function wy(e){let t=gy(e.kind)??fy(e.kind);", "function wy(e){if(e.kind===
 rep("function Ty(e){let t=gy(e.kind)??fy(e.kind);", "function Ty(e){if(e.kind===`chaveAlmox`)return`Cópia da chave do almoxarifado que o McLovin do 1°A te deu. Abre a porta do almoxarifado, ao lado do 3°C.`;let t=gy(e.kind)??fy(e.kind);")
 rep("function Ey(e){return gy(e.kind)", "function Ey(e){return e.kind===`chaveAlmox`?`Examinar`:gy(e.kind)")
 rep("useItem(e){if(this.state!==`play`)return;let t=this.inventory[e];if(!t)return;", "useItem(e){if(this.state!==`play`)return;let t=this.inventory[e];if(!t)return;if(t.kind===`chaveAlmox`){this.examineItem(t);return}")
+# --- round 4: preserve overlays and add inspected map / points ---
+rep("function wy(e){", "function wy(e){if(window.__JL_ITEM_NAME){let n=window.__JL_ITEM_NAME(e);if(n)return n}")
+rep("function Ty(e){", "function Ty(e){if(window.__JL_ITEM_DESC){let n=window.__JL_ITEM_DESC(e);if(n)return n}")
+rep("function Ey(e){", "function Ey(e){if(e.kind===`mapaEsgoto`)return`Abrir mapa`;if(e.kind===`fichasPontos`)return`Transformar em XP`;")
+rep("let t=this.inventory[e];if(!t)return;if(t.kind===`chaveAlmox`)", "let t=this.inventory[e];if(!t)return;if(window.__JL_ITEM_USE&&window.__JL_ITEM_USE(this,t))return;if(t.kind===`chaveAlmox`)")
+rep("var tS={", "var tS={mapaEsgoto:`/assets/icon_mapa.png`,fichasPontos:`/assets/icon_fichas.png`,")
+rep("this.phoneView.group.visible=t,t){", "this.phoneView.group.visible=t,this.phoneView.group.traverse(o=>{o.frustumCulled=!1}),t){")
+# Plain sewer doors had no handle: their latch timer never counted down, freezing the spring.
+rep("i=t.handleT||0,a=t.open?30:46", "i=t.handle?(t.handleT||0):0,a=t.open?30:46")
+# Remove the tablet cabinet body, doors and handles (not the learning terminal).
+t0 = s.index("let l=Z(850),u=Z(610),d=Z(700);")
+t1 = s.index("let f=Z(880),p=Z(720);", t0)
+s = s[:t0] + s[t1:]
 mods_dir = os.path.join(ROOT, "host", "mods")
 mods_js = "\n".join(open(os.path.join(mods_dir, f), encoding="utf-8").read() for f in sorted(os.listdir(mods_dir)) if f.endswith(".js"))
 out = bootstrap.strip() + "\n" + mods_js + "\n" + s

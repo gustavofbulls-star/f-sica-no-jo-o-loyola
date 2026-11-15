@@ -1,5 +1,19 @@
 # Roadmap — rodada 2 (escola + paintball)
 
+## Revisão solicitada em 15/11/2026
+- [x] Auditoria de código registrada em revision-status.md; revisão visual não concluída.
+- [x] Reposicionar fita K7, animar porta do esgoto, estabilizar celular/mão.
+- [x] Alçapão do esgoto sempre aberto; chegada à Escola Oculta livre de colisões.
+- [x] Correção de acúmulo de rotações dos bots; pistola inicial automática fora do shop.
+- [x] Mapa examinável e permanência de McLovin no recreio implementados.
+- [x] Armário cinza de tablets removido.
+- [ ] Bloco diante do 3°C: aguardando imagem/posição inequívoca.
+- [x] Cadastro sem e-mail e estrutura de progresso/posição online.
+- [ ] Administrador: senha solicitada recusada como fraca; aguarda senha forte.
+- [ ] Multiplayer completo e X1: apenas fundação entregue nesta revisão; não disponível como partida pronta.
+- [x] Fichas no inventário e troca de 5 pontos por 1 XP.
+- [x] Testes das regras, cadastro e correções locais; limitações registradas em revision-status.md.
+
 - [ ] Lobby: manter XP/itens, voltar ao 1º dia de aula
 - [ ] Sala do diretor: design realista; olhos flutuando; modelo do diretor (foto); trejeitos/movimento
 - [ ] Bug: preso ao levantar da cadeira do diretor

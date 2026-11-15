@@ -20,6 +20,7 @@ export interface CharParts {
   mixer: THREE.AnimationMixer; acts: Record<string, THREE.AnimationAction>;
   torso: THREE.Bone; head: THREE.Bone; fist: THREE.Bone; legs: [THREE.Bone, THREE.Bone][];
   st: { lower: string; upper: string; dead: boolean; fireK: number; hitK: number; lastFire: number; lastHp: number; skip: number };
+  basePose?: { bone: THREE.Bone; rotation: THREE.Quaternion }[];
 }
 
 const hash = (s: string) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
@@ -130,6 +131,9 @@ export interface AnimInput { pistol: boolean; speed: number; crouch: number; pit
 /** Drive one character: lower body from movement, upper body from the weapon, plus procedural aim. */
 export function animateChar(m: CharParts, s: AnimInput, dt: number, far: boolean) {
   const st = m.st, A = m.acts;
+  // Restore only the procedural offsets before mixer blending; otherwise untracked rotations accumulate.
+  if (!m.basePose) m.basePose = [m.torso, ...m.legs.flat()].map(bone => ({ bone, rotation: bone.quaternion.clone() }));
+  for (const pose of m.basePose) pose.bone.quaternion.copy(pose.rotation);
   dt = Math.max(0, Math.min(0.1, dt));
   const LO = (k: string) => k.endsWith("_lo"), UP = (k: string) => !k.endsWith("_lo");
   const fadeSet = (grp: (k: string) => boolean, want: string[], rate: number) => {
@@ -176,6 +180,7 @@ export function animateChar(m: CharParts, s: AnimInput, dt: number, far: boolean
   fadeSet(UP, upper, 12);
   m.mixer.update(dt);
   // procedural: aim pitch through the torso, recoil, reload dip, crouch lean
+  for (const pose of m.basePose) pose.rotation.copy(pose.bone.quaternion);
   if (s.fireCd > st.lastFire + 0.01 && !s.knife) st.fireK = 1;
   st.lastFire = s.fireCd;
   st.fireK = Math.max(0, st.fireK - dt * 9);
@@ -187,7 +192,7 @@ export function animateChar(m: CharParts, s: AnimInput, dt: number, far: boolean
     m.body.position.y = -c * 0.3;
     for (const [up, lo] of m.legs) { rotBoneWorld(up, _v, c * 1.25); up.updateMatrixWorld(true); rotBoneWorld(lo, _v, -c * 2.1); }
   } else m.body.position.y = 0;
-  rotBoneWorld(m.torso, _v, -s.pitch * 0.85 + st.fireK * 0.12 - (s.reload ? 0.25 : 0) + c * 0.25);
+  rotBoneWorld(m.torso, _v, -Math.max(-1.2, Math.min(1.2, s.pitch)) * 0.65 + st.fireK * 0.12 - (s.reload ? 0.25 : 0) + c * 0.25);
   m.torso.updateMatrixWorld(true);
 }
 

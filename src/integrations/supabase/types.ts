@@ -14,16 +14,244 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      duels: {
+        Row: {
+          created_at: string
+          guest_hp: number
+          guest_id: string
+          guest_kills: number
+          guest_last_shot: string | null
+          guest_respawn: string | null
+          host_hp: number
+          host_id: string
+          host_kills: number
+          host_last_shot: string | null
+          host_respawn: string | null
+          id: string
+          map: string
+          status: string
+          winner_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          guest_hp?: number
+          guest_id: string
+          guest_kills?: number
+          guest_last_shot?: string | null
+          guest_respawn?: string | null
+          host_hp?: number
+          host_id: string
+          host_kills?: number
+          host_last_shot?: string | null
+          host_respawn?: string | null
+          id?: string
+          map?: string
+          status?: string
+          winner_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          guest_hp?: number
+          guest_id?: string
+          guest_kills?: number
+          guest_last_shot?: string | null
+          guest_respawn?: string | null
+          host_hp?: number
+          host_id?: string
+          host_kills?: number
+          host_last_shot?: string | null
+          host_respawn?: string | null
+          id?: string
+          map?: string
+          status?: string
+          winner_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duels_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duels_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_chat: {
+        Row: {
+          created_at: string
+          id: number
+          nickname: string
+          text: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          nickname: string
+          text: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          nickname?: string
+          text?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_chat_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      online_players: {
+        Row: {
+          nickname: string
+          room: string
+          state: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          nickname: string
+          room?: string
+          state?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          nickname?: string
+          room?: string
+          state?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "online_players_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      player_saves: {
+        Row: {
+          points: number
+          snapshot: Json
+          updated_at: string
+          user_id: string
+          xp: number
+        }
+        Insert: {
+          points?: number
+          snapshot?: Json
+          updated_at?: string
+          user_id: string
+          xp?: number
+        }
+        Update: {
+          points?: number
+          snapshot?: Json
+          updated_at?: string
+          user_id?: string
+          xp?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "player_saves_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          appearance: Json
+          created_at: string
+          id: string
+          nickname: string
+          username: string
+        }
+        Insert: {
+          appearance?: Json
+          created_at?: string
+          id: string
+          nickname: string
+          username: string
+        }
+        Update: {
+          appearance?: Json
+          created_at?: string
+          id?: string
+          nickname?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      registration_limits: {
+        Row: {
+          attempts: number
+          key: string
+          window_start: string
+        }
+        Insert: {
+          attempts?: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          attempts?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      consume_signup_attempt: { Args: { _key: string }; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +378,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

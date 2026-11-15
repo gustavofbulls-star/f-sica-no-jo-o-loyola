@@ -10,7 +10,7 @@
   };
   // ---------- sewer / school coordinates (meters, from the school's builder) ----------
   var ALMOX_IN = [22.6, 0, 8.4], ALMOX_SPAWN = [22.4, 0, 7.4];
-  var OCULTA_BOTTOM = [20.65, -3.6, 0.9];
+  var OCULTA_BOTTOM = [18.0, -3.6, 2.8];
   var HATCH0 = { x0: 19.7, x1: 21.6, z0: 0.3, z1: 6.9 };
   var EXIT_DOOR = [4.2, -8.4, 5.3];
   var INNER_DOOR = [-83.4, -11.31, 2.03];
@@ -339,7 +339,7 @@
     { z: "oculta", at: [6.5, 2.5], kind: "box", name: "Lancheira de lata (anos 80)", text: "Uma lancheira de lata enferrujada, com adesivo dos Trapalhões. Dentro, um bilhete dobrado: \"Mãe, hoje teve treinamento de evacuação de novo. Os soldados disseram que é só um teste.\"" },
     { z: "oculta", at: [24.5, 7.8], kind: "paper", name: "Prova mimeografada de Física", text: "Prova de Física mimeografada (ainda tem cheiro de álcool!). Questão 3: \"Um corpo cai do repouso de uma altura de 20 m. Considere g = 10 m/s². Quanto tempo leva a queda?\" Alguém respondeu: h = g·t²/2 → t = 2 s. Nota: 10." },
     { z: "oculta", at: [19.0, 8.2], kind: "frame", name: "Foto da turma de 1989", text: "Uma foto desbotada da turma de 1989 na frente do colégio. Alguns rostos foram riscados com caneta vermelha. No verso: \"Os que desceram para ajudar os soldados não voltaram.\"" },
-    { z: "oculta", at: [9.0, 3.6], kind: "radio", name: "Fita K7 \"Festa Junina 89\"", text: "Uma fita K7 escrita \"Festa Junina 89\" ao lado de um gravador velho. A fita está mastigada... só dá para ouvir um chiado e, no fundo, uma sirene." },
+    { z: "oculta", at: [13.2, 8.2], kind: "radio", name: "Fita K7 \"Festa Junina 89\"", text: "Uma fita K7 escrita \"Festa Junina 89\" ao lado de um gravador velho. A fita está mastigada... só dá para ouvir um chiado e, no fundo, uma sirene." },
     // Escritório antigo (entrance room of the sewer)
     { z: "sewer", at: [1.2, 3.6], y: -8.4, kind: "folder", name: "Ofício do Exército — CONFIDENCIAL", text: "MINISTÉRIO DO EXÉRCITO — Ofício nº 117/87 — CONFIDENCIAL. Assunto: instalação do Posto Experimental Subterrâneo \"Projeto Araucária\" sob o colégio. À comunidade, a obra deve ser apresentada como \"reforma da rede de esgoto\"." },
     { z: "sewer", at: [-0.8, 6.6], y: -8.4, kind: "badge", name: "Crachá militar", text: "Crachá plastificado: \"Sgt. R. Albuquerque — Segurança — Projeto Araucária — Acesso nível 2\". Há uma mancha escura e seca no plástico." },
@@ -509,6 +509,7 @@
       { w: "m", t: "Cara, quer saber? O lugar é muito sinistro, acho que nem vou lá... mas vou te dar uma cópia da chave do almoxarifado pra você ir lá ver." },
       { sys: true, t: "🗝️ Você ganhou a chave do almoxarifado!", fn: function () {
         var st = load(g); st.accepted = true; save(g); if (!hasKey(g)) giveItem(g, "chaveAlmox");
+        if (window.__JL_GIVE_MAP) window.__JL_GIVE_MAP(g);
         try { g.sfx.good(); } catch (e) {} A.fanfare(g); showMission("Missão iniciada: Loyola Oculta", 4);
       } },
       { w: "m", t: "Depois me diz o que você viu lá, flw!", fn: function () { R.trailT = 0; } }

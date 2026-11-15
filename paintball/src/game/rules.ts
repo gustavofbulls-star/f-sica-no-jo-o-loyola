@@ -31,10 +31,11 @@ export function weaponDamage(id: WeaponId, zone: HitZone, heavy = false): number
   return w.damage * (zone === "head" ? w.headMul : zone === "legs" ? w.legMul : 1);
 }
 
-/** Shop: each weapon can be acquired once. Pistol is free. */
+/** Pistol is the automatic starting weapon, never a shop purchase. */
 export function canBuy(owned: WeaponId[], id: WeaponId, xp: number): { ok: boolean; reason?: "owned" | "xp" | "invalid" } {
   if (id === "knife") return { ok: false, reason: "invalid" };
   if (owned.includes(id)) return { ok: false, reason: "owned" };
+  if (id === "pistol") return { ok: false, reason: "invalid" };
   if (xp < WEAPONS[id].price) return { ok: false, reason: "xp" };
   return { ok: true };
 }

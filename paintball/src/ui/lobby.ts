@@ -24,7 +24,7 @@ export function loadoutFor(s: PbSave): WeaponId[] {
   const prim = (["rifle", "sniper"] as WeaponId[]).filter((w) => s.owned.includes(w));
   if (prim.length === 2 && s.primary === "sniper") prim.reverse();
   out.push(...prim);
-  if (s.owned.includes("pistol")) out.push("pistol");
+  out.push("pistol");
   out.push("knife");
   return out;
 }
@@ -45,7 +45,8 @@ export class Lobby {
   private onClick = (e: MouseEvent) => {
     const t = (e.target as HTMLElement).closest("[data-a]") as HTMLElement | null;
     if (!t) return;
-    const a = t.dataset["a"]!, v = t.dataset["v"] ?? "";
+    const a = t.dataset["a"], v = t.dataset["v"] ?? "";
+    if (!a) return;
     const s = this.api.save;
     this.api.click();
     if (a === "team") s.team = Number(v) as TeamId;
@@ -81,7 +82,7 @@ export class Lobby {
         ${weaponSvg(id, have ? "#e9edf2" : "#59626e")}<div><div class="wn">${w.name}</div><div class="ws">Slot ${w.slot} · ${have ? (primaryPick ? (s.primary === id ? "Principal (tecla 1)" : "Clique p/ principal") : "Equipada") : "Bloqueada — Shop"}</div></div></div>`;
     };
     const diff = (["facil", "medio", "dificil"] as const).map((d) => `<button class="${s.difficulty === d ? "sel" : ""}" data-a="diff" data-v="${d}">${DIFFICULTIES[d].label}</button>`).join("");
-    const qual = (["baixa", "media", "alta"] as const).map((q) => `<button class="${s.quality === q ? "sel" : ""}" data-a="quality" data-v="${q}">${q === "media" ? "Média" : q[0]!.toUpperCase() + q.slice(1)}</button>`).join("");
+    const qual = (["baixa", "media", "alta"] as const).map((q) => `<button class="${s.quality === q ? "sel" : ""}" data-a="quality" data-v="${q}">${q === "media" ? "Média" : q.charAt(0).toUpperCase() + q.slice(1)}</button>`).join("");
     const st = s.stats;
     this.el.innerHTML = `<div class="pb-swirl"></div><div class="pb-wrap">
       <div class="pb-top"><div class="pb-logo">Paintball do Loyola<small>PORTAL DO LABORATÓRIO DE FÍSICA</small></div>
@@ -101,7 +102,6 @@ export class Lobby {
           <div><div class="pb-note" style="margin-bottom:4px">DIFICULDADE DOS BOTS</div><div class="pb-seg">${diff}</div></div>
           <div><div class="pb-note" style="margin-bottom:4px">GRÁFICOS</div><div class="pb-seg">${qual}</div></div>
           <button class="pb-btn dark" data-a="fs">${s.fullscreen ? "☑" : "☐"} Tela cheia ao entrar (protege o Ctrl)</button>
-          ${!s.owned.length ? `<div class="pb-note pb-warn">Você só tem a faca. Pegue a pistola grátis na Shop!</div>` : ""}
           <button class="pb-btn go" data-a="enter">Entrar no portal</button>
           <button class="pb-btn dark" data-a="leave">Voltar ao laboratório</button>
         </div></div>
@@ -122,7 +122,7 @@ export class Lobby {
     };
     return `<div class="pb-modal"><div class="pb-panel"><button class="pb-close" data-a="close">✕</button><h3>Shop · Armas de paintball</h3><div class="pb-pad">
       <div class="pb-note" style="margin-bottom:10px">Seu XP: <b style="color:#ffd166;font-size:18px">${fmt(xp)}</b>. Cada arma só pode ser adquirida uma vez e fica disponível apenas dentro do Paintball do Loyola.</div>
-      <div class="pb-shop">${SHOP_ORDER.map(card).join("")}</div>
+      <div class="pb-shop">${SHOP_ORDER.filter(id => id !== "pistol").map(card).join("")}</div>
       <div class="pb-msg" style="color:${this.msgOk ? "#5dff94" : "#ff8080"}">${this.msg}</div></div></div></div>`;
   }
 

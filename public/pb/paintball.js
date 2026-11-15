@@ -162,6 +162,9 @@ function d(e, t, n) {
 	} : e.includes(t) ? {
 		ok: !1,
 		reason: "owned"
+	} : t === "pistol" ? {
+		ok: !1,
+		reason: "invalid"
 	} : n < a[t].price ? {
 		ok: !1,
 		reason: "xp"
@@ -416,14 +419,16 @@ var re = [[
 ]], ie = (e) => Math.floor(e).toLocaleString("pt-BR");
 function ae(e) {
 	let t = [], n = ["rifle", "sniper"].filter((t) => e.owned.includes(t));
-	return n.length === 2 && e.primary === "sniper" && n.reverse(), t.push(...n), e.owned.includes("pistol") && t.push("pistol"), t.push("knife"), t;
+	return n.length === 2 && e.primary === "sniper" && n.reverse(), t.push(...n), t.push("pistol"), t.push("knife"), t;
 }
 var oe = class {
 	constructor(e, t) {
 		N(this, "api", void 0), N(this, "el", void 0), N(this, "shopOpen", !1), N(this, "msg", ""), N(this, "msgOk", !0), N(this, "onClick", (e) => {
 			let t = e.target.closest("[data-a]");
 			if (!t) return;
-			let n = t.dataset.a, r = t.dataset.v ?? "", i = this.api.save;
+			let n = t.dataset.a, r = t.dataset.v ?? "";
+			if (!n) return;
+			let i = this.api.save;
 			if (this.api.click(), n === "team") i.team = Number(r);
 			else if (n === "map") i.map = r;
 			else if (n === "diff") i.difficulty = r;
@@ -462,7 +467,7 @@ var oe = class {
 			"baixa",
 			"media",
 			"alta"
-		].map((t) => `<button class="${e.quality === t ? "sel" : ""}" data-a="quality" data-v="${t}">${t === "media" ? "Média" : t[0].toUpperCase() + t.slice(1)}</button>`).join(""), l = e.stats;
+		].map((t) => `<button class="${e.quality === t ? "sel" : ""}" data-a="quality" data-v="${t}">${t === "media" ? "Média" : t.charAt(0).toUpperCase() + t.slice(1)}</button>`).join(""), l = e.stats;
 		this.el.innerHTML = `<div class="pb-swirl"></div><div class="pb-wrap">
       <div class="pb-top"><div class="pb-logo">Paintball do Loyola<small>PORTAL DO LABORATÓRIO DE FÍSICA</small></div>
         <div class="pb-xp"><div class="pb-chip">XP <b>${ie(t)}</b></div><div class="pb-chip">Abates <b>${l.kills}</b></div><div class="pb-chip">Vitórias <b>${l.wins}</b></div></div></div>
@@ -486,7 +491,6 @@ var oe = class {
           <div><div class="pb-note" style="margin-bottom:4px">DIFICULDADE DOS BOTS</div><div class="pb-seg">${s}</div></div>
           <div><div class="pb-note" style="margin-bottom:4px">GRÁFICOS</div><div class="pb-seg">${c}</div></div>
           <button class="pb-btn dark" data-a="fs">${e.fullscreen ? "☑" : "☐"} Tela cheia ao entrar (protege o Ctrl)</button>
-          ${e.owned.length ? "" : "<div class=\"pb-note pb-warn\">Você só tem a faca. Pegue a pistola grátis na Shop!</div>"}
           <button class="pb-btn go" data-a="enter">Entrar no portal</button>
           <button class="pb-btn dark" data-a="leave">Voltar ao laboratório</button>
         </div></div>
@@ -497,7 +501,7 @@ var oe = class {
 		let t = this.api.save;
 		return `<div class="pb-modal"><div class="pb-panel"><button class="pb-close" data-a="close">✕</button><h3>Shop · Armas de paintball</h3><div class="pb-pad">
       <div class="pb-note" style="margin-bottom:10px">Seu XP: <b style="color:#ffd166;font-size:18px">${ie(e)}</b>. Cada arma só pode ser adquirida uma vez e fica disponível apenas dentro do Paintball do Loyola.</div>
-      <div class="pb-shop">${s.map((n) => {
+      <div class="pb-shop">${s.filter((e) => e !== "pistol").map((n) => {
 			let r = a[n], o = i(r), s = t.owned.includes(n), c = d(t.owned, n, e), l = (e, t) => `<div class="pb-bar">${e}<div><b style="width:${Math.round(t * 100)}%"></b></div></div>`, u = s ? "<button class=\"pb-btn dark\" disabled>Adquirida ✓</button>" : `<button class="pb-btn ${c.ok ? "go" : "dark"}" data-a="buy" data-v="${n}" style="font-size:18px;padding:12px">${r.price ? `Comprar · ${ie(r.price)} XP` : "Pegar grátis"}</button>`;
 			return `<div class="pb-card">${g(n, s ? "#ffd166" : "#e9edf2")}<div class="cn">${r.name}</div>
         <div class="pb-price ${r.price ? "" : "free"}">${r.price ? ie(r.price) + " XP" : "GRÁTIS"}</div><div class="cd">${r.desc}</div>
@@ -510,7 +514,7 @@ var oe = class {
 		this.el.removeEventListener("click", this.onClick), this.el.remove();
 	}
 }, se = {
-	owned: [],
+	owned: ["pistol"],
 	primary: "rifle",
 	team: 0,
 	difficulty: "medio",
@@ -536,6 +540,11 @@ function le(e) {
 		if (t && typeof t == "object") return {
 			...se,
 			...t,
+			owned: Array.from(/* @__PURE__ */ new Set(["pistol", ...Array.isArray(t.owned) ? t.owned.filter((e) => [
+				"pistol",
+				"rifle",
+				"sniper"
+			].includes(e)) : []])),
 			stats: {
 				...se.stats,
 				...t.stats || {}
@@ -18004,6 +18013,11 @@ function rm(e, t, n) {
 }
 function im(e, t, n, r) {
 	let i = e.st, a = e.acts;
+	e.basePose || (e.basePose = [e.torso, ...e.legs.flat()].map((e) => ({
+		bone: e,
+		rotation: e.quaternion.clone()
+	})));
+	for (let t of e.basePose) t.bone.quaternion.copy(t.rotation);
 	n = Math.max(0, Math.min(.1, n));
 	let o = (e) => e.endsWith("_lo"), s = (e) => !e.endsWith("_lo"), c = (e, t, r) => {
 		let i = Math.min(1, n * r);
@@ -18042,13 +18056,15 @@ function im(e, t, n, r) {
 	let f = a.Aim_r;
 	f.timeScale = 0, f.time = .22;
 	let p = a.Guard_l;
-	p.timeScale = 0, p.time = 0, d[0] === "Punch_up" && i.upper !== "Punch_up" && a.Punch_up.reset().play(), i.upper = d[0], c(s, d, 12), e.mixer.update(n), t.fireCd > i.lastFire + .01 && !t.knife && (i.fireK = 1), i.lastFire = t.fireCd, i.fireK = Math.max(0, i.fireK - n * 9), e.root.updateMatrixWorld(!0), vm.set(Math.cos(t.yaw), 0, -Math.sin(t.yaw));
+	p.timeScale = 0, p.time = 0, d[0] === "Punch_up" && i.upper !== "Punch_up" && a.Punch_up.reset().play(), i.upper = d[0], c(s, d, 12), e.mixer.update(n);
+	for (let t of e.basePose) t.rotation.copy(t.bone.quaternion);
+	t.fireCd > i.lastFire + .01 && !t.knife && (i.fireK = 1), i.lastFire = t.fireCd, i.fireK = Math.max(0, i.fireK - n * 9), e.root.updateMatrixWorld(!0), vm.set(Math.cos(t.yaw), 0, -Math.sin(t.yaw));
 	let m = t.crouch;
 	if (m > .01) {
 		e.body.position.y = -m * .3;
 		for (let [t, n] of e.legs) rm(t, vm, m * 1.25), t.updateMatrixWorld(!0), rm(n, vm, -m * 2.1);
 	} else e.body.position.y = 0;
-	rm(e.torso, vm, -t.pitch * .85 + i.fireK * .12 - (t.reload ? .25 : 0) + m * .25), e.torso.updateMatrixWorld(!0);
+	rm(e.torso, vm, -Math.max(-1.2, Math.min(1.2, t.pitch)) * .65 + i.fireK * .12 - (t.reload ? .25 : 0) + m * .25), e.torso.updateMatrixWorld(!0);
 }
 function am(e, t, n, r) {
 	e.fist.getWorldPosition(vm), e.gun.parent.worldToLocal(vm), e.gun.position.copy(vm), e.gun.rotation.set(r ? n - .9 : n, t, 0, "YXZ");

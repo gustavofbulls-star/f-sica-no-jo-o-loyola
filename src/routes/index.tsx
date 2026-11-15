@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { OnlineGame } from '@/components/online-game';
 
 // The game is a standalone static build (public/jogo.html + public/assets + public/pb).
 // The preview shows it full screen; the Netlify ZIP serves it directly as index.html.
@@ -17,13 +18,5 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  return (
-    <iframe
-      src="/jogo.html"
-      title="Física no João Loyola"
-      className="fixed inset-0 h-screen w-screen border-0"
-      allow="fullscreen; autoplay; keyboard-map"
-      allowFullScreen
-    />
-  );
+  return <OnlineGame />;
 }

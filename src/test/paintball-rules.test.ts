@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { WEAPONS } from "../../paintball/src/game/weapons";
 import { applyDamage, BOTS_PER_TEAM, canBuy, DECAL_SECONDS, RESPAWN_SECONDS } from "../../paintball/src/game/rules";
+import { loadSave } from "../../paintball/src/store";
+import { loadoutFor } from "../../paintball/src/ui/lobby";
 
 describe("Paintball do Loyola rules", () => {
-  it("pistol is free", () => {
+  it("pistol is automatically available to new players and not sold", () => {
     expect(WEAPONS.pistol.price).toBe(0);
-    expect(canBuy([], "pistol", 0).ok).toBe(true);
+    expect(canBuy([], "pistol", 0)).toEqual({ ok: false, reason: "invalid" });
+    expect(loadSave("new-test-player").owned).toContain("pistol");
+    expect(loadoutFor(loadSave("new-test-player"))).toEqual(["pistol", "knife"]);
   });
 
   it("sniper costs 3000 XP", () => {
