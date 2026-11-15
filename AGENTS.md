@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The school game is the user's prebuilt bundle kept in `paintball/host/original/` (no source). `paintball/build-host.py` patches it (portal → lazy paintball module, pause/resume hooks, XP refund for paintball purchases) and writes `public/jogo.html` + `public/assets/`; never hand-edit files in `public/assets/`. Why: the upload had no source code.
+- Paintball do Loyola is a separate vanilla three.js + DOM module in `paintball/src/`, built with `npx vite build -c paintball/vite.config.ts` into `public/pb/paintball.js`, then rerun `python3 paintball/build-host.py` (it versions the import URL). Why: players in the normal school never download or run paintball code.
+- Paintball rules/economy live in pure modules (`paintball/src/game/rules.ts`, `weapons.ts`) tested by `src/test/paintball-rules.test.ts`. Debug: open with `?pbdebug` to get `window.__pb` (Match) with `sim(seconds)`.
+- Arena data (`public/pb/map.json`, `map.dat` gzip, `tex/`) was extracted from the school's world builder by the scripts in `paintball/host/`; regenerate only if the school layout changes.
+- `src/routes/index.tsx` only frames `/jogo.html` for the preview; the Netlify ZIP serves `jogo.html` as `index.html` with `assets/`, `pb/`, `_redirects`, `_headers`.

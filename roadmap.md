@@ -1,0 +1,26 @@
+# Roadmap — rodada 2 (escola + paintball)
+
+- [ ] Lobby: manter XP/itens, voltar ao 1º dia de aula
+- [ ] Sala do diretor: design realista; olhos flutuando; modelo do diretor (foto); trejeitos/movimento
+- [ ] Bug: preso ao levantar da cadeira do diretor
+- [ ] Coordenação: design + 2 NPCs trabalhando (Vice Diretora Ângela, loira, cabelo no ombro)
+- [ ] Remover bloco marrom do pátio e da frente dos banheiros; banheiros melhores
+- [ ] Paintball: modelos e movimento melhores (bots e jogador)
+- [ ] Mureta perto da escada
+- [ ] Travamento ao entrar em salas (9°B)
+- [ ] Portas batendo nas carteiras: recuar fileiras
+- [ ] Sala dos professores: sofá, balcão café (copos, xícara, pão, chaleira), prateleira (giz, apagador, papéis), armário metálico 2 portas, objetos em cima dos armários (globo, livros, cartolina)
+- [ ] Remover bloco cinza da sala de física
+- [ ] Sala de tablet: +1 mesa redonda com cadeiras
+- [ ] Informática: bancada única em volta (menos porta), PCs (monitor+CPU+mousepad+cadeira), 2/3 ligados com Linux Mint, mesa central maior
+- [ ] Alunos sentados direito (refeitório no recreio)
+- [ ] XP x3 em desafios, água, merenda; +500 por dia completo
+- [ ] Balão de fala do professor invisível de fora da sala
+- [ ] Remover nuvens baixas pequenas
+- [ ] Cidade mais bonita no lado das janelas do 3°B / sala dos professores
+- [ ] NPC McLovin do 1°A (como Muambeira, joia em cima, foto + camiseta)
+- [ ] Missões paintball (1 partida; 20 kills pistola/fuzil/sniper) = 500 XP cada
+- [ ] Trilhas do chão visíveis só na superfície
+- [ ] Suspensão do diretor: −200 XP (mínimo 0)
+- [ ] Escada do refeitório: grade sempre aberta + fechar buraco da parede
+- [ ] ZIP Netlify
