@@ -425,6 +425,7 @@ var oe = class {
 			if (!t) return;
 			let n = t.dataset.a, r = t.dataset.v ?? "", i = this.api.save;
 			if (this.api.click(), n === "team") i.team = Number(r);
+			else if (n === "map") i.map = r;
 			else if (n === "diff") i.difficulty = r;
 			else if (n === "quality") i.quality = r;
 			else if (n === "fs") i.fullscreen = !i.fullscreen;
@@ -481,6 +482,7 @@ var oe = class {
 			"knife"
 		].map(o).join("")}</div>
           <button class="pb-btn shop" data-a="shop">Shop de armas</button>
+          <div><div class="pb-note" style="margin-bottom:4px">MAPA</div><div class="pb-seg"><button class="${(e.map || "v1") === "v1" ? "sel" : ""}" data-a="map" data-v="v1">Loyola V1</button><button class="${e.map === "v2" ? "sel" : ""}" data-a="map" data-v="v2">Loyola V2</button></div><div class="pb-note">${e.map === "v2" ? "V2: réplica fiel da escola, sem janelas e sem barricadas." : "V1: escola com barricadas infláveis de paintball."}</div></div>
           <div><div class="pb-note" style="margin-bottom:4px">DIFICULDADE DOS BOTS</div><div class="pb-seg">${s}</div></div>
           <div><div class="pb-note" style="margin-bottom:4px">GRÁFICOS</div><div class="pb-seg">${c}</div></div>
           <button class="pb-btn dark" data-a="fs">${e.fullscreen ? "☑" : "☐"} Tela cheia ao entrar (protege o Ctrl)</button>
@@ -15755,101 +15757,101 @@ function Mf() {
 	let n = new ks(e);
 	return n.wrapS = n.wrapT = $t, n.colorSpace = Cr, n;
 }
-async function Nf(e, t, n) {
-	let r = e.header, i = new co();
-	i.name = "pb-arena", t.add(i);
-	let a = [], o = (e) => (a.push(e), e);
+async function Nf(e, t, n, r = !0) {
+	let i = e.header, a = new co();
+	a.name = "pb-arena", t.add(a);
+	let o = [], s = (e) => (o.push(e), e);
 	t.background = new q("#9cc7ea"), t.fog = new fo("#a9cbe6", 70, 175);
-	let s = new Rc("#eaf3ff", "#a89c88", 1.35);
-	i.add(s);
-	let c = new Qc("#fff1d8", 1.55);
-	if (c.position.set(70, 85, 55), c.target.position.set(45, 0, 20), i.add(c, c.target), n !== "baixa") {
-		c.castShadow = !0;
+	let c = new Rc("#eaf3ff", "#a89c88", 1.35);
+	a.add(c);
+	let l = new Qc("#fff1d8", 1.55);
+	if (l.position.set(70, 85, 55), l.target.position.set(45, 0, 20), a.add(l, l.target), n !== "baixa") {
+		l.castShadow = !0;
 		let e = n === "alta" ? 4096 : 2048;
-		c.shadow.mapSize.set(e, e);
-		let t = c.shadow.camera;
-		t.left = -75, t.right = 75, t.top = 50, t.bottom = -50, t.near = 20, t.far = 230, c.shadow.bias = -6e-4, c.shadow.normalBias = .04, t.updateProjectionMatrix();
+		l.shadow.mapSize.set(e, e);
+		let t = l.shadow.camera;
+		t.left = -75, t.right = 75, t.top = 50, t.bottom = -50, t.near = 20, t.far = 230, l.shadow.bias = -6e-4, l.shadow.normalBias = .04, t.updateProjectionMatrix();
 	}
-	let l = o(new dc({
+	let u = s(new dc({
 		vertexColors: !0,
-		map: o(Af())
-	})), u = r.palette.map((e) => new q(e)), d = /* @__PURE__ */ new Map(), f = (e, t) => {
-		let n = Math.floor(e / Pf) + "," + Math.floor(t / Pf), r = d.get(n);
+		map: s(Af())
+	})), d = i.palette.map((e) => new q(e)), f = /* @__PURE__ */ new Map(), p = (e, t) => {
+		let n = Math.floor(e / Pf) + "," + Math.floor(t / Pf), r = f.get(n);
 		return r || (r = {
 			pos: [],
 			nor: [],
 			uv: [],
 			col: [],
 			idx: []
-		}, d.set(n, r)), r;
-	}, p = e.boxes, m = 1 / 1.6;
-	for (let e = 0; e < p.length; e += 7) {
-		let t = p[e], n = p[e + 1], r = p[e + 2], i = p[e + 3], a = p[e + 4], o = p[e + 5], s = u[p[e + 6]] ?? u[0], c = f((t + i) / 2, (r + o) / 2), l = (e, t, n, r, i, a, o, l, u, d, f, p, h, g, _, v) => {
+		}, f.set(n, r)), r;
+	}, m = e.boxes, h = 1 / 1.6;
+	for (let e = 0; e < m.length; e += 7) {
+		let t = m[e], n = m[e + 1], r = m[e + 2], i = m[e + 3], a = m[e + 4], o = m[e + 5], s = d[m[e + 6]] ?? d[0], c = p((t + i) / 2, (r + o) / 2), l = (e, t, n, r, i, a, o, l, u, d, f, p, m, g, _, v) => {
 			let y = c.pos.length / 3;
 			c.pos.push(e, t, n, r, i, a, o, l, u, d, f, p);
-			for (let e = 0; e < 4; e++) c.nor.push(h, g, _), c.col.push(s.r * v, s.g * v, s.b * v);
-			let b = (e, t, n) => h === 0 ? g === 0 ? [e * m, t * m] : [e * m, n * m] : [n * m, t * m];
+			for (let e = 0; e < 4; e++) c.nor.push(m, g, _), c.col.push(s.r * v, s.g * v, s.b * v);
+			let b = (e, t, n) => m === 0 ? g === 0 ? [e * h, t * h] : [e * h, n * h] : [n * h, t * h];
 			c.uv.push(...b(e, t, n), ...b(r, i, a), ...b(o, l, u), ...b(d, f, p)), c.idx.push(y, y + 1, y + 2, y, y + 2, y + 3);
 		};
 		l(t, a, o, i, a, o, i, a, r, t, a, r, 0, 1, 0, 1), n > .02 && l(t, n, r, i, n, r, i, n, o, t, n, o, 0, -1, 0, 1), l(i, n, o, i, n, r, i, a, r, i, a, o, 1, 0, 0, 1), l(t, n, r, t, n, o, t, a, o, t, a, r, -1, 0, 0, 1), l(t, n, o, i, n, o, i, a, o, t, a, o, 0, 0, 1, 1), l(i, n, r, t, n, r, t, a, r, i, a, r, 0, 0, -1, 1);
 	}
-	let h = n !== "baixa";
-	for (let e of d.values()) {
+	let g = n !== "baixa";
+	for (let e of f.values()) {
 		let t = new Fa();
 		t.setAttribute("position", new J(e.pos, 3)), t.setAttribute("normal", new J(e.nor, 3)), t.setAttribute("uv", new J(e.uv, 2)), t.setAttribute("color", new J(e.col, 3)), t.setIndex(e.idx.length > 65535 ? new Da(e.idx, 1) : new Ea(e.idx, 1)), t.computeBoundingSphere();
-		let n = new Y(o(t), l);
-		n.castShadow = h, n.receiveShadow = h, n.matrixAutoUpdate = !1, i.add(n);
+		let n = new Y(s(t), u);
+		n.castShadow = g, n.receiveShadow = g, n.matrixAutoUpdate = !1, a.add(n);
 	}
 	{
-		let [t, n, a, s] = r.bounds, [c, l] = r.yq, u = e.ppos, d = u.length / 3, f = new Float32Array(d * 3);
-		for (let e = 0; e < d; e++) f[e * 3] = t + u[e * 3] / 65535 * (a - t), f[e * 3 + 1] = c + u[e * 3 + 1] / 65535 * (l - c), f[e * 3 + 2] = n + u[e * 3 + 2] / 65535 * (s - n);
-		let p = r.pcolors.map((e) => new q().setRGB(e[0] / 255, e[1] / 255, e[2] / 255, Cr)), m = new Float32Array(d * 3);
+		let [t, n, r, o] = i.bounds, [c, l] = i.yq, u = e.ppos, d = u.length / 3, f = new Float32Array(d * 3);
+		for (let e = 0; e < d; e++) f[e * 3] = t + u[e * 3] / 65535 * (r - t), f[e * 3 + 1] = c + u[e * 3 + 1] / 65535 * (l - c), f[e * 3 + 2] = n + u[e * 3 + 2] / 65535 * (o - n);
+		let p = i.pcolors.map((e) => new q().setRGB(e[0] / 255, e[1] / 255, e[2] / 255, Cr)), m = new Float32Array(d * 3);
 		for (let t = 0; t < d; t++) {
 			let n = p[e.pcol[t]] ?? p[0];
 			m[t * 3] = n.r, m[t * 3 + 1] = n.g, m[t * 3 + 2] = n.b;
 		}
-		let g = new Ta(f, 3), _ = new Ta(m, 3), v = e.pidx, y = /* @__PURE__ */ new Map();
+		let h = new Ta(f, 3), _ = new Ta(m, 3), v = e.pidx, y = /* @__PURE__ */ new Map();
 		for (let e = 0; e < v.length; e += 3) {
 			let t = v[e], n = Math.floor(f[t * 3] / Pf) + "," + Math.floor(f[t * 3 + 2] / Pf), r = y.get(n);
 			r || y.set(n, r = []), r.push(t, v[e + 1], v[e + 2]);
 		}
-		let b = o(new dc({
+		let b = s(new dc({
 			vertexColors: !0,
 			flatShading: !0
 		}));
 		for (let [e, t] of y) {
 			let n = new Fa();
-			n.setAttribute("position", g), n.setAttribute("color", _), n.setIndex(new Da(t, 1));
-			let [r, a] = e.split(",").map(Number);
-			n.boundingSphere = new yi(new U((r + .5) * Pf, 3, (a + .5) * Pf), 24);
-			let s = new Y(o(n), b);
-			s.castShadow = h, s.receiveShadow = h, s.matrixAutoUpdate = !1, i.add(s);
+			n.setAttribute("position", h), n.setAttribute("color", _), n.setIndex(new Da(t, 1));
+			let [r, i] = e.split(",").map(Number);
+			n.boundingSphere = new yi(new U((r + .5) * Pf, 3, (i + .5) * Pf), 24);
+			let o = new Y(s(n), b);
+			o.castShadow = g, o.receiveShadow = g, o.matrixAutoUpdate = !1, a.add(o);
 		}
 	}
 	{
 		let t = new Ic(), n = /* @__PURE__ */ new Map();
-		for (let e of r.texMeshes) {
+		for (let e of i.texMeshes) {
 			let t = n.get(e.t) ?? [];
 			t.push(e), n.set(e.t, t);
 		}
-		for (let [a, s] of n) {
-			let n = o(t.load(e.base + "tex/" + r.tex[a]));
+		for (let [r, o] of n) {
+			let n = s(t.load(e.base + "tex/" + i.tex[r]));
 			n.colorSpace = Cr, n.anisotropy = 4;
 			let c = /* @__PURE__ */ new Map();
-			for (let e of s) {
+			for (let e of o) {
 				let t = `${e.basic}|${e.alpha}|${e.ds}|${e.rep.join(",")}|${e.c.join(",")}`, n = c.get(t) ?? [];
 				n.push(e), c.set(t, n);
 			}
 			for (let t of c.values()) {
-				let r = t[0], a = [], s = [];
+				let r = t[0], i = [], o = [];
 				for (let n of t) {
 					let t = Of(e, n);
-					a.push(...t.pos), s.push(...t.uv);
+					i.push(...t.pos), o.push(...t.uv);
 				}
 				let c = new Fa();
-				c.setAttribute("position", new J(a, 3)), c.setAttribute("uv", new J(s, 2)), c.computeVertexNormals();
+				c.setAttribute("position", new J(i, 3)), c.setAttribute("uv", new J(o, 2)), c.computeVertexNormals();
 				let l = n;
-				(r.rep[0] !== 1 || r.rep[1] !== 1 || r.rep[4]) && (l = o(n.clone()), l.wrapS = l.wrapT = $t, l.repeat.set(r.rep[0], r.rep[1]), l.offset.set(r.rep[2], r.rep[3]));
+				(r.rep[0] !== 1 || r.rep[1] !== 1 || r.rep[4]) && (l = s(n.clone()), l.wrapS = l.wrapT = $t, l.repeat.set(r.rep[0], r.rep[1]), l.offset.set(r.rep[2], r.rep[3]));
 				let u = new q(r.c[0], r.c[1], r.c[2]), d = {
 					map: l,
 					color: u,
@@ -15859,20 +15861,20 @@ async function Nf(e, t, n) {
 					polygonOffset: !0,
 					polygonOffsetFactor: -2,
 					polygonOffsetUnits: -2
-				}, f = o(r.basic ? new xa(d) : new dc(d)), p = new Y(o(c), f);
-				p.receiveShadow = h, p.matrixAutoUpdate = !1, i.add(p);
+				}, f = s(r.basic ? new xa(d) : new dc(d)), p = new Y(s(c), f);
+				p.receiveShadow = g, p.matrixAutoUpdate = !1, a.add(p);
 			}
 		}
 	}
 	{
-		let e = o(jf()), t = new Y(o(new oc(260, 180)), o(new dc({ map: e })));
-		t.rotation.x = -Math.PI / 2, t.position.set(45, -.02, 20), t.receiveShadow = h, t.matrixAutoUpdate = !0, i.add(t);
-		let n = new Y(o(new oc(r.bounds[2] - r.bounds[0], r.bounds[3] - r.bounds[1])), o(new dc({
+		let e = s(jf()), t = new Y(s(new oc(260, 180)), s(new dc({ map: e })));
+		t.rotation.x = -Math.PI / 2, t.position.set(45, -.02, 20), t.receiveShadow = g, t.matrixAutoUpdate = !0, a.add(t);
+		let n = new Y(s(new oc(i.bounds[2] - i.bounds[0], i.bounds[3] - i.bounds[1])), s(new dc({
 			color: "#b9b2a4",
-			map: o(Af(128, .8, 1))
+			map: s(Af(128, .8, 1))
 		})));
-		n.rotation.x = -Math.PI / 2, n.position.set((r.bounds[0] + r.bounds[2]) / 2, -.01, (r.bounds[1] + r.bounds[3]) / 2), n.receiveShadow = h, i.add(n);
-		let [a, s, c, l] = r.bounds, u = o(Mf()), d = o(new dc({
+		n.rotation.x = -Math.PI / 2, n.position.set((i.bounds[0] + i.bounds[2]) / 2, -.01, (i.bounds[1] + i.bounds[3]) / 2), n.receiveShadow = g, a.add(n);
+		let [r, o, c, l] = i.bounds, u = s(Mf()), d = s(new dc({
 			map: u,
 			transparent: !0,
 			alphaTest: .4,
@@ -15880,64 +15882,64 @@ async function Nf(e, t, n) {
 			color: "#333"
 		})), f = [
 			[
-				a,
-				s,
+				r,
+				o,
 				c,
-				s
+				o
 			],
 			[
 				c,
-				s,
+				o,
 				c,
 				l
 			],
 			[
 				c,
 				l,
-				a,
+				r,
 				l
 			],
 			[
-				a,
+				r,
 				l,
-				a,
-				s
+				r,
+				o
 			]
-		], p = o(new Ns(.07, .07, 6, 6)), m = o(new dc({ color: "#2b2b2b" })), g = [];
+		], p = s(new Ns(.07, .07, 6, 6)), m = s(new dc({ color: "#2b2b2b" })), h = [];
 		for (let [e, t, n, r] of f) {
-			let a = Math.hypot(n - e, r - t), s = u.clone();
-			s.repeat.set(a / 1.2, 6 / 1.2), s.needsUpdate = !0, o(s);
+			let i = Math.hypot(n - e, r - t), o = u.clone();
+			o.repeat.set(i / 1.2, 6 / 1.2), o.needsUpdate = !0, s(o);
 			let c = d.clone();
-			c.map = s, o(c);
-			let l = new Y(o(new oc(a, 6)), c);
-			l.position.set((e + n) / 2, 6 / 2, (t + r) / 2), l.rotation.y = -Math.atan2(r - t, n - e), i.add(l);
-			for (let i = 0; i <= a; i += 6) g.push(new K().makeTranslation(e + (n - e) * i / a, 6 / 2, t + (r - t) * i / a));
+			c.map = o, s(c);
+			let l = new Y(s(new oc(i, 6)), c);
+			l.position.set((e + n) / 2, 6 / 2, (t + r) / 2), l.rotation.y = -Math.atan2(r - t, n - e), a.add(l);
+			for (let a = 0; a <= i; a += 6) h.push(new K().makeTranslation(e + (n - e) * a / i, 6 / 2, t + (r - t) * a / i));
 		}
-		let _ = new ts(p, m, g.length);
-		g.forEach((e, t) => _.setMatrixAt(t, e)), i.add(_);
+		let _ = new ts(p, m, h.length);
+		h.forEach((e, t) => _.setMatrixAt(t, e)), a.add(_);
 	}
 	{
 		let e = /* @__PURE__ */ new Map(), t = (t) => {
 			let n = e.get(t);
-			return n || (n = o(new dc({ color: t })), e.set(t, n)), n;
-		}, n = o(new Ns(.6, .6, 1.5, 14)), r = o(new qa(1, 1, 1)), a = o(new Ps(.85, 1.35, 3)), s = o(new dc({ color: "#f4f4f4" }));
-		for (let e of E) {
-			let o;
-			e.kind === "can" ? (o = new Y(n, t(e.color)), o.position.set(e.x, .75, e.z)) : e.kind === "dorito" ? (o = new Y(a, t(e.color)), o.position.set(e.x, .675, e.z), o.rotation.y = e.x * .7) : (o = new Y(r, t(e.color)), o.scale.set(e.hx * 2, e.h, e.hz * 2), o.position.set(e.x, e.h / 2, e.z)), o.castShadow = h, o.receiveShadow = h, i.add(o);
-			let c = new Y(r, s);
-			c.scale.set(e.hx * 2 + .02, .12, e.hz * 2 + .02), c.position.set(e.x, e.h * .62, e.z), e.kind !== "dorito" && i.add(c);
+			return n || (n = s(new dc({ color: t })), e.set(t, n)), n;
+		}, n = s(new Ns(.6, .6, 1.5, 14)), i = s(new qa(1, 1, 1)), o = s(new Ps(.85, 1.35, 3)), c = s(new dc({ color: "#f4f4f4" }));
+		for (let e of r ? E : []) {
+			let r;
+			e.kind === "can" ? (r = new Y(n, t(e.color)), r.position.set(e.x, .75, e.z)) : e.kind === "dorito" ? (r = new Y(o, t(e.color)), r.position.set(e.x, .675, e.z), r.rotation.y = e.x * .7) : (r = new Y(i, t(e.color)), r.scale.set(e.hx * 2, e.h, e.hz * 2), r.position.set(e.x, e.h / 2, e.z)), r.castShadow = g, r.receiveShadow = g, a.add(r);
+			let s = new Y(i, c);
+			s.scale.set(e.hx * 2 + .02, .12, e.hz * 2 + .02), s.position.set(e.x, e.h * .62, e.z), e.kind !== "dorito" && a.add(s);
 		}
 	}
-	let g = [], _ = [];
+	let _ = [], v = [];
 	for (let e of x) {
-		let t = D[e.team], n = e.floorY, r = new co(), a = o(new dc({
+		let t = D[e.team], n = e.floorY, r = new co(), i = s(new dc({
 			color: "#7a5a32",
-			map: o(Af(64, .7, 1))
-		})), s = new Y(o(new qa(.9, .62, .9)), a);
-		s.position.y = .31, r.add(s);
-		let c = new Y(o(new qa(.94, .08, .94)), o(new dc({ color: t.color })));
+			map: s(Af(64, .7, 1))
+		})), o = new Y(s(new qa(.9, .62, .9)), i);
+		o.position.y = .31, r.add(o);
+		let c = new Y(s(new qa(.94, .08, .94)), s(new dc({ color: t.color })));
 		c.position.y = .66, r.add(c);
-		let l = new ts(o(new Ns(.06, .06, .26, 8)), o(new dc({
+		let l = new ts(s(new Ns(.06, .06, .26, 8)), s(new dc({
 			color: t.paint,
 			emissive: t.paint,
 			emissiveIntensity: .25
@@ -15948,21 +15950,21 @@ async function Nf(e, t, n) {
 		u.width = 256, u.height = 96;
 		let d = u.getContext("2d");
 		d.fillStyle = "#151515", d.fillRect(0, 0, 256, 96), d.fillStyle = t.paint, d.fillRect(0, 0, 256, 10), d.fillRect(0, 86, 256, 10), d.fillStyle = "#fff", d.font = "bold 34px Arial", d.textAlign = "center", d.fillText("MUNIÇÃO", 128, 48), d.font = "bold 20px Arial", d.fillStyle = t.paint, d.fillText("TINTA • " + t.name.toUpperCase(), 128, 76);
-		let f = o(new ks(u));
+		let f = s(new ks(u));
 		f.colorSpace = Cr;
-		let p = new Y(o(new oc(.8, .3)), o(new xa({ map: f })));
+		let p = new Y(s(new oc(.8, .3)), s(new xa({ map: f })));
 		p.position.set(0, .32, .456), r.add(p);
 		let m = p.clone();
 		m.rotation.y = Math.PI, m.position.z = -.456, r.add(m), r.position.set(e.ammo[0], n, e.ammo[1]), r.rotation.y = e.ammo[2], r.traverse((e) => {
-			e.isMesh && (e.castShadow = h);
-		}), i.add(r);
-		let v = new co(), y = new Y(o(new cc(.95, .09, 10, 40)), o(new dc({
+			e.isMesh && (e.castShadow = g);
+		}), a.add(r);
+		let h = new co(), y = new Y(s(new cc(.95, .09, 10, 40)), s(new dc({
 			color: "#2b2f33",
 			emissive: t.color,
 			emissiveIntensity: .6
 		})));
-		v.add(y);
-		let b = o(new Za({
+		h.add(y);
+		let b = s(new Za({
 			transparent: !0,
 			depthWrite: !1,
 			side: 2,
@@ -15973,32 +15975,32 @@ async function Nf(e, t, n) {
 			vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} ",
 			fragmentShader: "uniform float uT; uniform vec3 uC; varying vec2 vUv; void main(){ vec2 p=vUv*2.0-1.0; float r=length(p); if(r>1.0) discard; float a=atan(p.y,p.x); float s=sin(a*5.0+r*14.0-uT*4.0)*0.5+0.5; float glow=smoothstep(1.0,0.2,r); vec3 col=mix(uC*0.35,uC*1.6,s*glow)+vec3(0.9)*pow(1.0-r,6.0); gl_FragColor=vec4(col,0.55+0.4*glow); }"
 		}));
-		_.push(b);
-		let x = new Y(o(new Ms(.92, 40)), b);
-		v.add(x);
-		let S = new Y(o(new oc(1.4, .32)), (() => {
+		v.push(b);
+		let x = new Y(s(new Ms(.92, 40)), b);
+		h.add(x);
+		let S = new Y(s(new oc(1.4, .32)), (() => {
 			let e = document.createElement("canvas");
 			e.width = 384, e.height = 88;
 			let t = e.getContext("2d");
 			t.fillStyle = "#0e1a10", t.fillRect(0, 0, 384, 88), t.strokeStyle = "#3dff7a", t.lineWidth = 4, t.strokeRect(3, 3, 378, 82), t.fillStyle = "#3dff7a", t.font = "bold 30px Arial", t.textAlign = "center", t.fillText("SAÍDA • LABORATÓRIO", 192, 40), t.font = "18px Arial", t.fillStyle = "#cfe", t.fillText("Pressione E para sair do paintball", 192, 70);
-			let n = o(new ks(e));
-			return n.colorSpace = Cr, o(new xa({ map: n }));
+			let n = s(new ks(e));
+			return n.colorSpace = Cr, s(new xa({ map: n }));
 		})());
-		S.position.set(0, 1.3, .02), v.add(S), v.position.set(e.portal[0], n + 1.15, e.portal[1]), v.rotation.y = e.portal[2], i.add(v), g.push(v);
+		S.position.set(0, 1.3, .02), h.add(S), h.position.set(e.portal[0], n + 1.15, e.portal[1]), h.rotation.y = e.portal[2], a.add(h), _.push(h);
 		let C = new Yc(t.paint, 1.2, 6, 2);
-		C.position.set(e.portal[0] + Math.sin(e.portal[2]) * .8, n + 1.3, e.portal[1] + Math.cos(e.portal[2]) * .8), i.add(C);
+		C.position.set(e.portal[0] + Math.sin(e.portal[2]) * .8, n + 1.3, e.portal[1] + Math.cos(e.portal[2]) * .8), a.add(C);
 	}
 	return {
-		group: i,
-		sun: c,
-		portals: g,
+		group: a,
+		sun: l,
+		portals: _,
 		update(e) {
-			for (let t of _) t.uniforms.uT.value = e;
+			for (let t of v) t.uniforms.uT.value = e;
 		},
 		dispose() {
-			t.remove(i);
-			for (let e of a) e.dispose();
-			i.traverse((e) => {
+			t.remove(a);
+			for (let e of o) e.dispose();
+			a.traverse((e) => {
 				let t = e;
 				t.geometry && t.geometry.dispose();
 			});
@@ -16164,53 +16166,53 @@ var Pf, Ff = t((() => {
 }));
 //#endregion
 //#region paintball/src/world/physicsBuild.ts
-function Vf(e) {
-	let t = e.header, [n, r, i, a] = t.bounds, o = Array.from(e.colliders), s = [], c = e.boxes;
-	for (let e = 0; e < c.length; e += 7) s.push(c[e], c[e + 1], c[e + 2], c[e + 3], c[e + 4], c[e + 5]);
-	for (let e = 0; e < o.length; e++) s.push(o[e]);
-	for (let e of t.floors) e[4] > .05 && e[2] - e[0] < 100 && o.push(e[0], e[4] - .12, e[1], e[2], e[4], e[3]);
-	for (let e of t.slopes) {
+function Vf(e, t = !0) {
+	let n = e.header, [r, i, a, o] = n.bounds, s = Array.from(e.colliders), c = [], l = e.boxes;
+	for (let e = 0; e < l.length; e += 7) c.push(l[e], l[e + 1], l[e + 2], l[e + 3], l[e + 4], l[e + 5]);
+	for (let e = 0; e < s.length; e++) c.push(s[e]);
+	for (let e of n.floors) e[4] > .05 && e[2] - e[0] < 100 && s.push(e[0], e[4] - .12, e[1], e[2], e[4], e[3]);
+	for (let e of n.slopes) {
 		let t = Math.min(e[5], e[6]);
 		for (let n = 0; n < 8; n++) {
 			let r = n / 8, i = (n + 1) / 8, a = e[5] + (e[6] - e[5]) * (e[6] > e[5] ? i : r);
-			e[4] === 1 ? s.push(e[0], t - .02, e[1] + (e[3] - e[1]) * r, e[2], a, e[1] + (e[3] - e[1]) * i) : s.push(e[0] + (e[2] - e[0]) * r, t - .02, e[1], e[0] + (e[2] - e[0]) * i, a, e[3]);
+			e[4] === 1 ? c.push(e[0], t - .02, e[1] + (e[3] - e[1]) * r, e[2], a, e[1] + (e[3] - e[1]) * i) : c.push(e[0] + (e[2] - e[0]) * r, t - .02, e[1], e[0] + (e[2] - e[0]) * i, a, e[3]);
 		}
 	}
-	let l = .3, u = [
+	let u = .3, d = [
 		[
-			n - l,
+			r - u,
 			0,
-			r - l,
-			i + l,
+			i - u,
+			a + u,
 			8,
-			r
+			i
 		],
 		[
-			n - l,
+			r - u,
 			0,
-			a,
-			i + l,
+			o,
+			a + u,
 			8,
-			a + l
+			o + u
 		],
 		[
-			n - l,
+			r - u,
 			0,
-			r,
-			n,
-			8,
-			a
-		],
-		[
 			i,
-			0,
 			r,
-			i + l,
 			8,
-			a
+			o
+		],
+		[
+			a,
+			0,
+			i,
+			a + u,
+			8,
+			o
 		]
 	];
-	for (let e of u) o.push(...e), s.push(...e);
+	for (let e of d) s.push(...e), c.push(...e);
 	for (let e of x) {
 		let [t, n] = e.ammo, r = e.floorY, i = [
 			t - .45,
@@ -16220,9 +16222,9 @@ function Vf(e) {
 			r + .8,
 			n + .45
 		];
-		o.push(...i), s.push(...i);
+		s.push(...i), c.push(...i);
 	}
-	for (let e of E) {
+	for (let e of t ? E : []) {
 		let t = [
 			e.x - e.hx,
 			0,
@@ -16231,13 +16233,13 @@ function Vf(e) {
 			e.h,
 			e.z + e.hz
 		];
-		o.push(...t), s.push(...t);
+		s.push(...t), c.push(...t);
 	}
-	return new zf(o, s, t.floors, t.slopes, [
-		n,
+	return new zf(s, c, n.floors, n.slopes, [
 		r,
 		i,
-		a
+		a,
+		o
 	]);
 }
 var Hf = t((() => {
@@ -18654,7 +18656,7 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 				powerPreference: "high-performance",
 				stencil: !1
 			});
-			this.pr = Math.min(window.devicePixelRatio || 1, e.quality === "alta" ? 2 : e.quality === "media" ? 1.25 : .85), n.setPixelRatio(this.pr), n.outputColorSpace = Cr, n.toneMapping = 4, n.toneMappingExposure = 1.05, n.shadowMap.enabled = e.quality !== "baixa", n.shadowMap.type = 1, n.shadowMap.autoUpdate = !1, n.autoClear = !1, this.el.appendChild(n.domElement), this.el.appendChild(this.clickEl), this.camera.rotation.order = "YXZ", this.scene.add(this.camera), this.arena = await Nf(t, this.scene, e.quality), e.onProgress(.78, "Calculando rotas dos bots…"), await new Promise((e) => setTimeout(e, 0)), this.phys = Vf(t), this.nav = new Gf(this.phys, t.header.bounds);
+			this.pr = Math.min(window.devicePixelRatio || 1, e.quality === "alta" ? 2 : e.quality === "media" ? 1.25 : .85), n.setPixelRatio(this.pr), n.outputColorSpace = Cr, n.toneMapping = 4, n.toneMappingExposure = 1.05, n.shadowMap.enabled = e.quality !== "baixa", n.shadowMap.type = 1, n.shadowMap.autoUpdate = !1, n.autoClear = !1, this.el.appendChild(n.domElement), this.el.appendChild(this.clickEl), this.camera.rotation.order = "YXZ", this.scene.add(this.camera), this.arena = await Nf(t, this.scene, e.quality, e.map !== "v2"), e.onProgress(.78, "Calculando rotas dos bots…"), await new Promise((e) => setTimeout(e, 0)), this.phys = Vf(t, e.map !== "v2"), this.nav = new Gf(this.phys, t.header.bounds);
 			for (let e of x) {
 				let [t, n, r, i] = e.area, a = this.nav.nodesIn(t, n, r, i, e.floorY - .3, e.floorY + .6).filter((t) => Math.hypot(this.nav.nodeX(t) - e.ammo[0], this.nav.nodeZ(t) - e.ammo[1]) > 1.3 && Math.hypot(this.nav.nodeX(t) - e.portal[0], this.nav.nodeZ(t) - e.portal[1]) > 1.4), o = [];
 				for (let e of a.sort(() => Math.random() - .5)) {
@@ -19457,6 +19459,7 @@ function Km(e) {
 				base: Gm(),
 				team: i.team,
 				difficulty: i.difficulty,
+				map: i.map || "v1",
 				loadout: ae(i),
 				playerName: n,
 				sens: i.sens,

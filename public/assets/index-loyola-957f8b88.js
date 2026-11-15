@@ -1,7 +1,7 @@
 window.__PB_SPENT=function(g){try{var n=((g.avatarProfile&&g.avatarProfile.name)||"aluno").trim().toLowerCase();var s=JSON.parse(localStorage.getItem("jl_paintball:"+n)||"null");return s&&+s.spent||0}catch(e){return 0}};
 window.__PB_ENTER=function(g){
  if(window.__PB_BUSY)return;window.__PB_BUSY=1;
- import("/pb/paintball.js?v=0c12e9e3aa").then(function(m){
+ import("/pb/paintball.js?v=4a6db88403").then(function(m){
   m.open({
    xp:function(){return Math.max(0,Math.floor(g.xp||0))},
    spendXp:function(n){if((g.xp||0)<n)return false;g.xp-=n;try{g.notifyProgress()}catch(e){}try{g.pushHUD(!0)}catch(e){}return true},

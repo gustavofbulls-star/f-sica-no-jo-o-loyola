@@ -25,6 +25,7 @@ export interface MatchOptions {
   base: string;
   team: TeamId;
   difficulty: Difficulty["id"];
+  map?: "v1" | "v2";
   loadout: WeaponId[];
   playerName: string;
   sens: number;
@@ -129,10 +130,10 @@ export class Match {
     this.el.appendChild(this.clickEl);
     this.camera.rotation.order = "YXZ";
     this.scene.add(this.camera);
-    this.arena = await buildArena(map, this.scene, o.quality);
+    this.arena = await buildArena(map, this.scene, o.quality, o.map !== "v2");
     o.onProgress(0.78, "Calculando rotas dos bots…");
     await new Promise((res) => setTimeout(res, 0));
-    this.phys = buildPhysics(map);
+    this.phys = buildPhysics(map, o.map !== "v2");
     this.nav = new NavGrid(this.phys, map.header.bounds);
     for (const b of BASES) {
       const [x0, z0, x1, z1] = b.area;

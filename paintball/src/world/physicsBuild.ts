@@ -3,7 +3,7 @@ import { Physics } from "./collision";
 import type { MapData } from "./mapData";
 import { BASES, BUNKERS } from "./layout";
 
-export function buildPhysics(map: MapData) {
+export function buildPhysics(map: MapData, bunkers = true) {
   const H = map.header;
   const [bx0, bz0, bx1, bz1] = H.bounds;
   const move: number[] = Array.from(map.colliders);
@@ -38,7 +38,7 @@ export function buildPhysics(map: MapData) {
     const ab = [ax - 0.45, y, az - 0.45, ax + 0.45, y + 0.8, az + 0.45];
     move.push(...ab); ray.push(...ab);
   }
-  for (const k of BUNKERS) {
+  for (const k of bunkers ? BUNKERS : []) {
     const bb = [k.x - k.hx, 0, k.z - k.hz, k.x + k.hx, k.h, k.z + k.hz];
     move.push(...bb); ray.push(...bb);
   }

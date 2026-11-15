@@ -67,7 +67,7 @@ export interface ArenaVisuals {
   dispose(): void;
 }
 
-export async function buildArena(map: MapData, scene: THREE.Scene, quality: "baixa" | "media" | "alta"): Promise<ArenaVisuals> {
+export async function buildArena(map: MapData, scene: THREE.Scene, quality: "baixa" | "media" | "alta", bunkers = true): Promise<ArenaVisuals> {
   const H = map.header;
   const group = new THREE.Group();
   group.name = "pb-arena";
@@ -256,7 +256,7 @@ export async function buildArena(map: MapData, scene: THREE.Scene, quality: "bai
     const boxGeo = keep(new THREE.BoxGeometry(1, 1, 1));
     const doritoGeo = keep(new THREE.ConeGeometry(0.85, 1.35, 3));
     const stripeMat = keep(new THREE.MeshLambertMaterial({ color: "#f4f4f4" }));
-    for (const k of BUNKERS) {
+    for (const k of bunkers ? BUNKERS : []) {
       let m: THREE.Mesh;
       if (k.kind === "can") { m = new THREE.Mesh(canGeo, matOf(k.color)); m.position.set(k.x, 0.75, k.z); }
       else if (k.kind === "dorito") { m = new THREE.Mesh(doritoGeo, matOf(k.color)); m.position.set(k.x, 0.675, k.z); m.rotation.y = k.x * 0.7; }

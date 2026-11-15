@@ -49,6 +49,7 @@ export class Lobby {
     const s = this.api.save;
     this.api.click();
     if (a === "team") s.team = Number(v) as TeamId;
+    else if (a === "map") s.map = v as "v1" | "v2";
     else if (a === "diff") s.difficulty = v as PbSave["difficulty"];
     else if (a === "quality") s.quality = v as PbSave["quality"];
     else if (a === "fs") s.fullscreen = !s.fullscreen;
@@ -96,6 +97,7 @@ export class Lobby {
         <div class="pb-panel"><h3>Arsenal & Preparação</h3><div class="pb-pad pb-stack">
           <div class="pb-arsenal">${(["rifle", "sniper", "pistol", "knife"] as WeaponId[]).map(wrow).join("")}</div>
           <button class="pb-btn shop" data-a="shop">Shop de armas</button>
+          <div><div class="pb-note" style="margin-bottom:4px">MAPA</div><div class="pb-seg"><button class="${(s.map || "v1") === "v1" ? "sel" : ""}" data-a="map" data-v="v1">Loyola V1</button><button class="${s.map === "v2" ? "sel" : ""}" data-a="map" data-v="v2">Loyola V2</button></div><div class="pb-note">${s.map === "v2" ? "V2: réplica fiel da escola, sem janelas e sem barricadas." : "V1: escola com barricadas infláveis de paintball."}</div></div>
           <div><div class="pb-note" style="margin-bottom:4px">DIFICULDADE DOS BOTS</div><div class="pb-seg">${diff}</div></div>
           <div><div class="pb-note" style="margin-bottom:4px">GRÁFICOS</div><div class="pb-seg">${qual}</div></div>
           <button class="pb-btn dark" data-a="fs">${s.fullscreen ? "☑" : "☐"} Tela cheia ao entrar (protege o Ctrl)</button>

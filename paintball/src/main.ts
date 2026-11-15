@@ -88,7 +88,7 @@ export function open(host: PbHost) {
     try {
       const { Match } = await import("./game/match");
       const m: MatchT = new Match(root, {
-        base: baseUrl(), team: save.team, difficulty: save.difficulty, loadout: loadoutFor(save), playerName: name,
+        base: baseUrl(), team: save.team, difficulty: save.difficulty, map: save.map || "v1", loadout: loadoutFor(save), playerName: name,
         sens: save.sens, volume: save.volume, quality: save.quality,
         onProgress: (p, l) => { bar.style.width = `${Math.round(p * 100)}%`; lab.textContent = l; },
         onExit: () => close(),

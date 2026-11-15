@@ -8,6 +8,7 @@ export interface PbSave {
   primary: "rifle" | "sniper";
   team: TeamId;
   difficulty: Difficulty["id"];
+  map?: "v1" | "v2";
   sens: number;
   quality: "baixa" | "media" | "alta";
   volume: number;
