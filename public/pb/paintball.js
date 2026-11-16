@@ -18605,7 +18605,7 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 				nx: 0,
 				ny: 0,
 				nz: 0
-			}), N(this, "aimName", ""), N(this, "boardT", 0), N(this, "boardShown", !1), N(this, "onKeyDown", (e) => {
+			}), N(this, "aimName", ""), N(this, "boardT", 0), N(this, "boardShown", !1), N(this, "duelTarget", null), N(this, "duelPending", null), N(this, "duelNetT", 0), N(this, "onKeyDown", (e) => {
 				if (this.state === "loading") return;
 				let t = e.code;
 				if (([
@@ -18942,7 +18942,15 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 					"knife"
 				];
 			}, a = 1;
-			for (let t of [0, 1]) {
+			if (e.duel) {
+				let t = +(e.team === 0), n = new qf(a++, e.duel.opponentName, t, !1, "b");
+				n.giveLoadout([
+					"pistol",
+					"rifle",
+					"sniper",
+					"knife"
+				]), n.model = this.models.character(n.skin, D[t].color, n.weapon.id, n.name), this.buildBotGuns(n), this.scene.add(n.model.root), this.actors.push(n), this.brains.push(null), this.tags.push(this.nameTag(n)), this.timeLeft = 3600;
+			} else for (let t of [0, 1]) {
 				let n = [...Bm[t]].sort(() => Math.random() - .5);
 				for (let r = 0; r < 6; r++) {
 					let o = new qf(a++, n[r], t, !1, sm[(r * 3 + t * 5) % sm.length]);
@@ -18950,6 +18958,7 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 				}
 			}
 			for (let e of this.actors) this.respawn(e, !0);
+			if (e.duel) for (let e of this.actors) e.armor = 0;
 			this.botWorld = {
 				phys: this.phys,
 				nav: this.nav,
@@ -18970,7 +18979,7 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 				},
 				tryPath: () => this.pathBudget-- > 0,
 				fire: (e, t, n, r, i) => this.fire(e, t, n, r, !!i)
-			}, this.sfx.init(), this.sfx.setVolume(e.volume), this.resize(), this.bind(), this.renderer.shadowMap.needsUpdate = !0, e.onProgress(1, "Pronto!"), this.state = "play", this.last = performance.now(), this.raf = requestAnimationFrame(this.loop), this.el.dataset.sceneReady = "1";
+			}, this.sfx.init(), this.sfx.setVolume(e.volume), this.resize(), this.bind(), this.renderer.shadowMap.needsUpdate = !0, e.onProgress(1, "Pronto!"), this.state = "play", this.last = performance.now(), this.duelPending && this.applyDuel(this.duelPending), this.raf = requestAnimationFrame(this.loop), this.el.dataset.sceneReady = "1";
 		}
 		buildBotGuns(e) {
 			let t = e.model;
@@ -19083,7 +19092,7 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 			}
 			let s = e.weapon, c = a[s.id];
 			if (e.protectT = 0, s.id === "knife") {
-				e.fireCd = i ? o.interval : c.interval, e.isPlayer && this.vm.slash(i), this.sfx.knife(e.isPlayer ? void 0 : e.x, e.y, e.z);
+				e.heavy = i, e.fireCd = i ? o.interval : c.interval, e.isPlayer && this.vm.slash(i), this.sfx.knife(e.isPlayer ? void 0 : e.x, e.y, e.z);
 				let n = null, a = 99;
 				for (let i of this.actors) {
 					if (i.team === e.team || !i.alive) continue;
@@ -19140,6 +19149,13 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 		}
 		damage(e, t, n, r, i, o, s, c, u = 0, d = 0) {
 			if (!e.alive) return;
+			if (this.o.duel) {
+				if (t.isPlayer && !e.isPlayer) {
+					if (e.protectT > 0) return;
+					this.o.duel.onHit(n, r, n === "knife" && t.heavy), this.hud.hitmarker(r === "head"), this.sfx.hitMarker(r === "head");
+				}
+				return;
+			}
 			let f = D[t.team].paint;
 			if (e.protectT > 0) {
 				e.isPlayer && this.hud.splat(f);
@@ -19192,6 +19208,16 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 			this.updatePlayer(e);
 			for (let n = 1; n < this.actors.length; n++) {
 				let r = this.actors[n];
+				if (this.o.duel) {
+					let t = this.duelTarget;
+					if (t) {
+						let n = Math.min(1, e * 14);
+						r.x += (t.x - r.x) * n, r.y += (t.y - r.y) * n, r.z += (t.z - r.z) * n, r.yaw = t.yaw, r.pitch = t.pitch, r.crouch = t.crouch, r.vx = (t.x - r.x) / Math.max(e, .01), r.vz = (t.z - r.z) / Math.max(e, .01);
+						let i = r.weapons.findIndex((e) => e.id === t.weapon);
+						i >= 0 && i !== r.cur && (r.cur = i, this.showBotGun(r));
+					}
+					continue;
+				}
 				if (!r.alive) {
 					r.deadT += e, r.respawnT -= e, r.respawnT <= 0 && this.respawn(r);
 					continue;
@@ -19215,8 +19241,39 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 			if (!t.alive) {
 				t.deadT += e, t.respawnT -= e;
 				let n = this.killedBy;
-				this.hud.dead(!0, n?.name ?? "", n?.weapon ?? "pistol", Math.max(0, t.respawnT), n?.head ?? !1), t.respawnT <= 0 && this.respawn(t);
+				this.hud.dead(!0, n?.name ?? "", n?.weapon ?? "pistol", Math.max(0, t.respawnT), n?.head ?? !1), t.respawnT <= 0 && !this.o.duel && this.respawn(t);
 			}
+			this.o.duel && (this.duelNetT -= e, this.duelNetT <= 0 && (this.duelNetT = .08, this.o.duel.onState({
+				id: this.o.duel.id,
+				x: t.x,
+				y: t.y,
+				z: t.z,
+				yaw: t.yaw,
+				pitch: t.pitch,
+				crouch: t.crouch,
+				weapon: t.weapon.id,
+				alive: t.alive
+			})));
+		}
+		updateDuelRemote(e) {
+			if (!this.o.duel || e.id !== this.o.duel.id) return;
+			this.duelTarget = e;
+			let t = this.actors[1];
+			t && !this.duelPending && (t.alive = e.alive);
+		}
+		applyDuel(e) {
+			if (!this.o.duel || e.id !== this.o.duel.id || (this.duelPending = e, !this.player || this.actors.length < 2)) return;
+			let t = e.host_id === this.o.duel.selfId, n = t ? e.host_hp : e.guest_hp, r = t ? e.guest_hp : e.host_hp, i = t ? e.host_respawn : e.guest_respawn, a = t ? e.guest_respawn : e.host_respawn, o = t ? e.host_kills : e.guest_kills, s = t ? e.guest_kills : e.host_kills, c = (e, t, n, r) => {
+				let i = e.alive;
+				e.hp = t, e.armor = 0, e.kills = r, e.score = r * 100, t <= 0 && i && (e.alive = !1, e.deadT = 0, e.deaths++, e.respawnT = n ? Math.max(0, (Date.parse(n) - Date.now()) / 1e3) : 5, e.isPlayer && (this.killedBy = {
+					name: this.actors[1].name,
+					weapon: "pistol",
+					head: !1,
+					x: this.actors[1].x,
+					z: this.actors[1].z
+				}, this.streak = 0), (e.isPlayer || this.actors[1] === e) && this.hud.feed(this.player.name, this.player.team, this.actors[1].name, this.actors[1].team, "pistol", !1, !0)), t > 0 && !e.alive && this.respawn(e);
+			};
+			c(this.player, n, i, o), c(this.actors[1], r, a, s), this.teamScore = [e.host_kills, e.guest_kills], e.status === "finished" && this.endMatch(), e.status === "cancelled" && this.exit();
 		}
 		updatePlayer(e) {
 			let t = this.player;
@@ -19295,7 +19352,7 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 			Math.abs(n.fov - o) > .05 && (n.fov += (o - n.fov) * Math.min(1, e * 18), Math.abs(n.fov - o) < .1 && (n.fov = o), n.updateProjectionMatrix()), this.hud.vitals(t.hp, t.armor), this.hud.weapon(t.weapons.map((e) => ({
 				id: e.id,
 				slot: a[e.id].slot
-			})), t.weapon.id, t.weapon.mag, t.weapon.reserve, t.reloadT > 0), this.hud.score(this.teamScore[0], this.teamScore[1], this.timeLeft, 40);
+			})), t.weapon.id, t.weapon.mag, t.weapon.reserve, t.reloadT > 0), this.hud.score(this.teamScore[0], this.teamScore[1], this.timeLeft, this.o.duel ? 15 : 40);
 			let s = Math.hypot(t.vx, t.vz), c = (r.spread + t.bloom + r.moveSpread * Math.min(1, s / r.moveSpeed) + (t.onGround ? 0 : 4)) * (t.crouch > .5 ? .65 : 1), l = Math.max(3, Math.tan(c * Im) / Math.tan(n.fov * Im / 2) * (this.renderer.domElement.clientHeight / 2));
 			if (this.hud.crosshair(t.weapon.id === "knife" ? 4 : l, t.alive && !this.scoped && t.weapon.id !== "sniper"), this.hud.scope(this.scoped && t.alive), this.hud.protect(t.alive && t.protectT > 0 && this.time > 1), t.alive) {
 				let e = null;
@@ -19303,7 +19360,7 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 			} else this.hud.prompt(null);
 			this.boardT -= e;
 			let u = this.boardHeld || this.state === "ended";
-			(u !== this.boardShown || u && this.boardT <= 0) && (this.boardShown = u, this.boardT = .3, this.hud.board(u, this.boardRows(), this.state === "ended" ? "FIM DE PARTIDA" : `${this.diff.label.toUpperCase()} · MATA-MATA EM EQUIPE`)), Math.floor(this.time * 10) !== Math.floor((this.time - e) * 10) && (this.aimName = this.findAimName()), this.vm.update(e, {
+			(u !== this.boardShown || u && this.boardT <= 0) && (this.boardShown = u, this.boardT = .3, this.hud.board(u, this.boardRows(), this.state === "ended" ? "FIM DE PARTIDA" : this.o.duel ? "X1 ONLINE · PRIMEIRO A 15 ABATES" : `${this.diff.label.toUpperCase()} · MATA-MATA EM EQUIPE`)), Math.floor(this.time * 10) !== Math.floor((this.time - e) * 10) && (this.aimName = this.findAimName()), this.vm.update(e, {
 				speed: s,
 				onGround: t.onGround,
 				reload: t.reloadT,
@@ -19421,97 +19478,114 @@ function Gm() {
 	let e = new URL(import.meta.url);
 	return e.origin + e.pathname.replace(/[^/]*$/, "");
 }
-function Km(e) {
+function Km(e, t) {
 	if (Wm) return;
 	if (Wm = !0, e.pause(), !document.getElementById("pb-style")) {
 		let e = document.createElement("style");
 		e.id = "pb-style", e.textContent = r, document.head.appendChild(e);
 	}
-	let t = document.createElement("div");
-	t.id = "pb-root", document.body.appendChild(t);
-	let n = e.name() || "Aluno", i = le(n), o = new ue();
-	o.init(), o.setVolume(i.volume), o.portal();
-	let s = null, c = null, l = () => {
-		i.missions = p(i.stats), P(n, i);
-	}, u = (e) => {
-		c && (e.preventDefault(), e.returnValue = "");
+	let n = document.createElement("div");
+	n.id = "pb-root", document.body.appendChild(n);
+	let i = e.name() || "Aluno", o = le(i), s = new ue();
+	s.init(), s.setVolume(o.volume), s.portal();
+	let c = null, l = null, u = window;
+	u.__PB_DUEL_REMOTE = (e) => l?.updateDuelRemote(e), u.__PB_DUEL_UPDATE = (e) => l?.applyDuel(e);
+	let m = () => {
+		o.missions = p(o.stats), P(i, o);
+	}, h = (e) => {
+		l && (e.preventDefault(), e.returnValue = "");
 	};
-	window.addEventListener("beforeunload", u);
-	let m = (e) => {
-		!c && e.code === "Escape" && (e.stopPropagation(), _());
+	window.addEventListener("beforeunload", h);
+	let g = (e) => {
+		!l && e.code === "Escape" && (e.stopPropagation(), y());
 	};
-	window.addEventListener("keydown", m, !0);
-	let h = () => {
-		c?.dispose(), c = null, t.innerHTML = "", document.fullscreenElement && document.exitFullscreen().catch(() => {}), s = new oe(t, {
-			save: i,
-			name: n,
+	window.addEventListener("keydown", g, !0);
+	let _ = () => {
+		l?.dispose(), l = null, n.innerHTML = "", document.fullscreenElement && document.exitFullscreen().catch(() => {}), c = new oe(n, {
+			save: o,
+			name: i,
 			xp: () => e.xp(),
-			click: () => o.click(),
-			persist: l,
+			click: () => s.click(),
+			persist: m,
 			buy: (t) => {
-				let n = d(i.owned, t, e.xp()), r = a[t];
-				return n.ok ? r.price > 0 && !e.spendXp(r.price) ? (o.bad(), {
+				let n = d(o.owned, t, e.xp()), r = a[t];
+				return n.ok ? r.price > 0 && !e.spendXp(r.price) ? (s.bad(), {
 					ok: !1,
 					msg: "Não foi possível descontar o XP."
-				}) : (i.owned.push(t), i.spent += r.price, t === "sniper" && !i.owned.includes("rifle") && (i.primary = "sniper"), t === "rifle" && (i.primary = "rifle"), l(), o.good(), {
+				}) : (o.owned.push(t), o.spent += r.price, t === "sniper" && !o.owned.includes("rifle") && (o.primary = "sniper"), t === "rifle" && (o.primary = "rifle"), m(), s.good(), {
 					ok: !0,
 					msg: r.price ? `Você comprou a ${r.name} por ${r.price.toLocaleString("pt-BR")} XP!` : `Você pegou a ${r.name}! Ela fica no slot 2.`
-				}) : (o.bad(), {
+				}) : (s.bad(), {
 					ok: !1,
 					msg: n.reason === "owned" ? `Você já tem a ${r.name}. Só é possível adquirir uma.` : `XP insuficiente: a ${r.name} custa ${r.price.toLocaleString("pt-BR")} XP e você tem ${Math.floor(e.xp()).toLocaleString("pt-BR")} XP.`
 				});
 			},
-			enter: () => void g(),
-			leave: () => _()
+			enter: () => void v(),
+			leave: () => y()
 		});
-	}, g = async () => {
-		s?.dispose(), s = null, t.innerHTML = "<div class=\"pb-loading\"><div class=\"ring\"></div><div class=\"lt\">Teletransportando…</div><div class=\"lb\"><b></b></div><div class=\"pb-note\" data-l></div></div>";
-		let r = t.querySelector(".lb b"), a = t.querySelector("[data-l]");
-		if (i.fullscreen && !document.fullscreenElement) try {
+	}, v = async () => {
+		c?.dispose(), c = null, n.innerHTML = "<div class=\"pb-loading\"><div class=\"ring\"></div><div class=\"lt\">Teletransportando…</div><div class=\"lb\"><b></b></div><div class=\"pb-note\" data-l></div></div>";
+		let r = n.querySelector(".lb b"), a = n.querySelector("[data-l]");
+		if (o.fullscreen && !document.fullscreenElement) try {
 			await document.documentElement.requestFullscreen();
 		} catch {}
 		try {
-			let { Match: o } = await Promise.resolve().then(() => (Um(), Fm)), s = new o(t, {
+			let { Match: s } = await Promise.resolve().then(() => (Um(), Fm)), c = new s(n, {
 				base: Gm(),
-				team: i.team,
-				difficulty: i.difficulty,
-				map: i.map || "v1",
-				loadout: ae(i),
-				playerName: n,
-				sens: i.sens,
-				volume: i.volume,
-				quality: i.quality,
+				team: t?.team ?? o.team,
+				difficulty: o.difficulty,
+				map: t?.map ?? o.map ?? "v1",
+				loadout: t ? [
+					"pistol",
+					"rifle",
+					"sniper",
+					"knife"
+				] : ae(o),
+				playerName: i,
+				sens: o.sens,
+				volume: o.volume,
+				quality: o.quality,
+				duel: t ? {
+					id: t.id,
+					selfId: t.selfId,
+					opponentName: t.opponentName,
+					onState: t.onState,
+					onHit: t.onHit
+				} : void 0,
 				onProgress: (e, t) => {
 					r.style.width = `${Math.round(e * 100)}%`, a.textContent = t;
 				},
-				onExit: () => _(),
-				onLobby: () => h(),
+				onExit: () => y(),
+				onLobby: () => _(),
 				onSettings: (e) => {
-					i.sens = e.sens, i.volume = e.volume, l();
+					o.sens = e.sens, o.volume = e.volume, m();
 				},
 				onKill: (e) => {
-					i.stats.wk = i.stats.wk || {}, i.stats.wk[e] = (i.stats.wk[e] || 0) + 1, l();
+					o.stats.wk = o.stats.wk || {}, o.stats.wk[e] = (o.stats.wk[e] || 0) + 1, m();
 				},
-				onEnd: (t) => {
-					let n = f(t.kills, t.won, t.minutes);
-					i.stats.kills += t.kills, i.stats.deaths += t.deaths, i.stats.headshots += t.headshots, i.stats.matches++, t.won && i.stats.wins++, i.stats.xp += n, l(), n > 0 && e.addXp(n);
-					let r = t.draw ? "EMPATE" : t.won ? "VITÓRIA!" : "DERROTA";
-					s.showEnd(`<div class="pb-panel"><h3>Fim de partida · ${t.score[0]} × ${t.score[1]}</h3><div class="pb-pad">
-            <div class="res ${t.won ? "win" : t.draw ? "" : "lose"}">${r}</div>
-            <div class="pb-statgrid"><div><b>${t.kills}</b><span>Abates</span></div><div><b>${t.deaths}</b><span>Mortes</span></div><div><b>${t.headshots}</b><span>Headshots</span></div><div><b style="color:#ffd166">+${n}</b><span>XP ganho</span></div></div>
+				onEnd: (n) => {
+					let r = t ? n.won ? 100 : 0 : f(n.kills, n.won, n.minutes);
+					o.stats.kills += n.kills, o.stats.deaths += n.deaths, o.stats.headshots += n.headshots, o.stats.matches++, n.won && o.stats.wins++, t || (o.stats.xp += r), m(), !t && r > 0 && e.addXp(r);
+					let i = n.draw ? "EMPATE" : n.won ? "VITÓRIA!" : "DERROTA";
+					t ? (c.showEnd(`<div class="pb-panel"><h3>X1 encerrado · ${n.score[0]} × ${n.score[1]}</h3><div class="pb-pad"><div class="res ${n.won ? "win" : "lose"}">${i}</div><p>${n.won ? "Você alcançou 15 abates e ganhou 100 XP." : "Seu adversário alcançou 15 abates primeiro."}</p><p>Voltando ao lugar onde você estava no colégio…</p><button class="pb-btn go" data-a="exit">Voltar agora</button></div></div>`, () => y()), setTimeout(() => {
+						l === c && y();
+					}, 5e3)) : c.showEnd(`<div class="pb-panel"><h3>Fim de partida · ${n.score[0]} × ${n.score[1]}</h3><div class="pb-pad">
+            <div class="res ${n.won ? "win" : n.draw ? "" : "lose"}">${i}</div>
+            <div class="pb-statgrid"><div><b>${n.kills}</b><span>Abates</span></div><div><b>${n.deaths}</b><span>Mortes</span></div><div><b>${n.headshots}</b><span>Headshots</span></div><div><b style="color:#ffd166">+${r}</b><span>XP ganho</span></div></div>
             <div class="pb-row3"><button class="pb-btn go" data-a="again">Jogar de novo</button><button class="pb-btn dark" data-a="lobby">Lobby do portal</button><button class="pb-btn shop" data-a="exit">Laboratório</button></div></div></div>`, (e) => {
-						e === "again" ? g() : e === "lobby" ? h() : _();
+						e === "again" ? v() : e === "lobby" ? _() : y();
 					});
 				}
 			});
-			c = s, await s.init(), t.querySelector(".pb-loading")?.remove(), s.lock(), window.__pb = location.search.includes("pbdebug") ? s : void 0;
+			l = c, await c.init(), n.querySelector(".pb-loading")?.remove(), c.lock(), window.__pb = location.search.includes("pbdebug") ? c : void 0;
 		} catch (e) {
-			console.error("[Paintball do Loyola]", e), c?.dispose(), c = null, h(), alert("Não foi possível abrir o Paintball do Loyola: " + (e instanceof Error ? e.message : String(e)));
+			console.error("[Paintball do Loyola]", e), l?.dispose(), l = null, _(), alert("Não foi possível abrir o Paintball do Loyola: " + (e instanceof Error ? e.message : String(e)));
 		}
-	}, _ = () => {
-		c?.dispose(), c = null, s?.dispose(), s = null, window.removeEventListener("beforeunload", u), window.removeEventListener("keydown", m, !0), document.fullscreenElement && document.exitFullscreen().catch(() => {}), o.dispose(), t.remove(), Wm = !1, e.resume();
+	}, y = () => {
+		let r = !!t && !!l && l.state !== "ended";
+		l?.dispose(), l = null, c?.dispose(), c = null, window.removeEventListener("beforeunload", h), window.removeEventListener("keydown", g, !0), document.fullscreenElement && document.exitFullscreen().catch(() => {}), s.dispose(), n.remove(), delete u.__PB_DUEL_REMOTE, delete u.__PB_DUEL_UPDATE, Wm = !1, e.resume(), r && t?.onLeave(), t && e.duelEnd?.();
 	};
-	h();
+	t ? v() : _();
 }
 function qm(e) {
 	return le(e).spent || 0;

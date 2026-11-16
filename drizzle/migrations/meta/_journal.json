@@ -8,6 +8,13 @@
       "when": 1794714604994,
       "tag": "0000_loyola_online_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794787318014,
+      "tag": "0001_loyola_duel_rules",
+      "breakpoints": true
     }
   ]
 }

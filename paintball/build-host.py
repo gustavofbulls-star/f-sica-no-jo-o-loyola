@@ -13,7 +13,7 @@ PB_VER = hashlib.sha1(pb_js).hexdigest()[:10]
 
 bootstrap = r"""
 window.__PB_SPENT=function(g){try{var n=((g.avatarProfile&&g.avatarProfile.name)||"aluno").trim().toLowerCase();var s=JSON.parse(localStorage.getItem("jl_paintball:"+n)||"null");return s&&+s.spent||0}catch(e){return 0}};
-window.__PB_ENTER=function(g){
+window.__PB_ENTER=function(g,duel){
  if(window.__PB_BUSY)return;window.__PB_BUSY=1;
  import("/pb/paintball.js?v=__VER__").then(function(m){
   m.open({
@@ -34,8 +34,9 @@ window.__PB_ENTER=function(g){
     try{g.keys.clear()}catch(e){}
     try{g.sfx.ctx&&g.sfx.ctx.resume()}catch(e){}
     g.last=performance.now();cancelAnimationFrame(g.raf);g.raf=requestAnimationFrame(g.loop);
-    try{g.pushHUD(!0)}catch(e){}try{g.flash&&g.flash("Você voltou do Paintball do Loyola para o laboratório de física.",3)}catch(e){}try{window.__PB_MCHECK&&window.__PB_MCHECK(g)}catch(e){}try{g.lock()}catch(e){}}
-  });
+    try{g.pushHUD(!0)}catch(e){}try{g.flash&&g.flash("Você voltou do Paintball do Loyola para o laboratório de física.",3)}catch(e){}try{window.__PB_MCHECK&&window.__PB_MCHECK(g)}catch(e){}try{g.lock()}catch(e){}},
+   duelEnd:function(){try{window.__JL_DUEL_END&&window.__JL_DUEL_END(g)}catch(e){}}
+  },duel||undefined);
  }).catch(function(e){console.error(e);alert("Não foi possível abrir o portal do paintball: "+(e&&e.message||e))}).finally(function(){window.__PB_BUSY=0});
 };
 """.replace("__VER__", PB_VER)
@@ -105,7 +106,9 @@ rep("standUp(){let e=this.player;if(!e.seated)return;e.seated=!1;let t=Math.sin(
 rep("let[C,w]=g(p/2+.3,.9),T=[];if(c.desks!==!1){", "let[C,w]=g(p/2+.3,.9),T=[],RN=e;if(c.desks!==!1){")
 rep("let e=.8+r*t,[i,o]=g(e,n);this.desk(i,o,a,_[0],_[1]);let[s,c]=g(e,n+.45);", "let e=.8+r*t,[i,o]=g(e,n),[s,c]=g(e,n+.45),SH=window.__JL_DESKSH?window.__JL_DESKSH(RN,i,o,s,c):null;SH&&(i+=SH[0],o+=SH[1],s+=SH[0],c+=SH[1]);this.desk(i,o,a,_[0],_[1]);")
 # --- world: remove brown blocks (pátio, bathrooms) and the grey block in the physics lab ---
-rep("for(let[e,t]of[[60,196],[560,196],[1060,540]])n.pbox(", "for(let[e,t]of[[60,196]])n.pbox(")
+rep("for(let[e,t]of[[60,196],[560,196],[1060,540]])n.pbox(", "for(let[e,t]of[])n.pbox(")
+# The administrator uses the same black outfit as the Prof. Gustavo NPC.
+rep("i=Wm(e.outfit||`Uniforme padrão`),{shirt:a,pants:o}=i", "i=e.style===`gustavo`?{...Wm(e.outfit||`Uniforme padrão`),shirt:`#151515`,pants:`#111111`}:Wm(e.outfit||`Uniforme padrão`),{shirt:a,pants:o}=i")
 rep("n.box(Z(1750),1,Z(20),Z(1782),3.35,Z(52),`#727e87`,!0),n.box(Z(1749),1.08,Z(20)-.02,Z(1765),3.27,Z(21),`#aeb8be`),n.box(Z(1766),1.08,Z(20)-.02,Z(1781),3.27,Z(21),`#939fa7`),", "")
 # director office + coordination are rebuilt by the mods
 d0 = s.index("{n.pbox(1558,686,1795,828,1,1.012,`#3a1d1d`);let t=Z(1700),r=Z(757);")

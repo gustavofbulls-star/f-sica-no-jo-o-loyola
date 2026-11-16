@@ -6,7 +6,15 @@ import { loadSave, writeSave, type PbSave } from "./store";
 import { canBuy, matchXp, pbMissionsDone } from "./game/rules";
 import { WEAPONS, type WeaponId } from "./game/weapons";
 import { Sfx } from "./game/audio";
-import type { Match as MatchT, MatchResult } from "./game/match";
+import type { Match as MatchT, MatchResult, DuelNetState, DuelRowView } from "./game/match";
+import type { HitZone } from "./game/rules";
+
+export interface PbDuel {
+  id: string; selfId: string; opponentName: string; map: "v1" | "v2"; team: 0 | 1;
+  onState(state: DuelNetState): void;
+  onHit(weapon: WeaponId, zone: HitZone, heavy: boolean): void;
+  onLeave(): void;
+}
 
 export interface PbHost {
   xp(): number;
@@ -15,6 +23,7 @@ export interface PbHost {
   name(): string;
   pause(): void;
   resume(): void;
+  duelEnd?(): void;
 }
 
 let open_ = false;
@@ -24,7 +33,7 @@ function baseUrl(): string {
   return u.origin + u.pathname.replace(/[^/]*$/, "");
 }
 
-export function open(host: PbHost) {
+export function open(host: PbHost, duel?: PbDuel) {
   if (open_) return;
   open_ = true;
   host.pause();
@@ -44,6 +53,9 @@ export function open(host: PbHost) {
   ui.portal();
   let lobby: Lobby | null = null;
   let match: MatchT | null = null;
+  const bridge = window as unknown as { __PB_DUEL_REMOTE?:(state:DuelNetState)=>void; __PB_DUEL_UPDATE?:(row:DuelRowView)=>void };
+  bridge.__PB_DUEL_REMOTE = (state) => match?.updateDuelRemote(state);
+  bridge.__PB_DUEL_UPDATE = (row) => match?.applyDuel(row);
   const persist = () => { save.missions = pbMissionsDone(save.stats); writeSave(name, save); };
   const beforeUnload = (e: BeforeUnloadEvent) => { if (match) { e.preventDefault(); e.returnValue = ""; } };
   window.addEventListener("beforeunload", beforeUnload);
@@ -88,22 +100,26 @@ export function open(host: PbHost) {
     try {
       const { Match } = await import("./game/match");
       const m: MatchT = new Match(root, {
-        base: baseUrl(), team: save.team, difficulty: save.difficulty, map: save.map || "v1", loadout: loadoutFor(save), playerName: name,
+        base: baseUrl(), team: duel?.team ?? save.team, difficulty: save.difficulty, map: duel?.map ?? save.map ?? "v1", loadout: duel ? ["pistol", "rifle", "sniper", "knife"] : loadoutFor(save), playerName: name,
         sens: save.sens, volume: save.volume, quality: save.quality,
+        duel: duel ? { id:duel.id, selfId:duel.selfId, opponentName:duel.opponentName, onState:duel.onState, onHit:duel.onHit } : undefined,
         onProgress: (p, l) => { bar.style.width = `${Math.round(p * 100)}%`; lab.textContent = l; },
         onExit: () => close(),
         onLobby: () => showLobby(),
         onSettings: (s) => { save.sens = s.sens; save.volume = s.volume; persist(); },
         onKill: (w: WeaponId) => { save.stats.wk = save.stats.wk || {}; save.stats.wk[w] = (save.stats.wk[w] || 0) + 1; persist(); },
         onEnd: (r: MatchResult) => {
-          const xp = matchXp(r.kills, r.won, r.minutes);
+          const xp = duel ? (r.won ? 100 : 0) : matchXp(r.kills, r.won, r.minutes);
           save.stats.kills += r.kills; save.stats.deaths += r.deaths; save.stats.headshots += r.headshots; save.stats.matches++;
           if (r.won) save.stats.wins++;
-          save.stats.xp += xp;
+          if (!duel) save.stats.xp += xp;
           persist();
-          if (xp > 0) host.addXp(xp);
+          if (!duel && xp > 0) host.addXp(xp);
           const res = r.draw ? "EMPATE" : r.won ? "VITÓRIA!" : "DERROTA";
-          m.showEnd(`<div class="pb-panel"><h3>Fim de partida · ${r.score[0]} × ${r.score[1]}</h3><div class="pb-pad">
+          if (duel) {
+            m.showEnd(`<div class="pb-panel"><h3>X1 encerrado · ${r.score[0]} × ${r.score[1]}</h3><div class="pb-pad"><div class="res ${r.won ? "win" : "lose"}">${res}</div><p>${r.won ? "Você alcançou 15 abates e ganhou 100 XP." : "Seu adversário alcançou 15 abates primeiro."}</p><p>Voltando ao lugar onde você estava no colégio…</p><button class="pb-btn go" data-a="exit">Voltar agora</button></div></div>`, () => close());
+            setTimeout(() => { if (match === m) close(); }, 5000);
+          } else m.showEnd(`<div class="pb-panel"><h3>Fim de partida · ${r.score[0]} × ${r.score[1]}</h3><div class="pb-pad">
             <div class="res ${r.won ? "win" : r.draw ? "" : "lose"}">${res}</div>
             <div class="pb-statgrid"><div><b>${r.kills}</b><span>Abates</span></div><div><b>${r.deaths}</b><span>Mortes</span></div><div><b>${r.headshots}</b><span>Headshots</span></div><div><b style="color:#ffd166">+${xp}</b><span>XP ganho</span></div></div>
             <div class="pb-row3"><button class="pb-btn go" data-a="again">Jogar de novo</button><button class="pb-btn dark" data-a="lobby">Lobby do portal</button><button class="pb-btn shop" data-a="exit">Laboratório</button></div></div></div>`,
@@ -124,6 +140,7 @@ export function open(host: PbHost) {
   };
 
   const close = () => {
+    const unfinishedDuel = !!duel && !!match && match.state !== "ended";
     match?.dispose(); match = null;
     lobby?.dispose(); lobby = null;
     window.removeEventListener("beforeunload", beforeUnload);
@@ -131,11 +148,14 @@ export function open(host: PbHost) {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     ui.dispose();
     root.remove();
+    delete bridge.__PB_DUEL_REMOTE; delete bridge.__PB_DUEL_UPDATE;
     open_ = false;
     host.resume();
+    if (unfinishedDuel) duel?.onLeave();
+    if (duel) host.duelEnd?.();
   };
 
-  showLobby();
+  if (duel) void startMatch(); else showLobby();
 }
 
 /** XP spent on paintball weapons (the school adds it back when computing skill levels). */

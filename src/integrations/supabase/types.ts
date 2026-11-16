@@ -249,6 +249,162 @@ export type Database = {
         }
         Returns: boolean
       }
+      loyola_duel_cancel: {
+        Args: { _id: string }
+        Returns: {
+          created_at: string
+          guest_hp: number
+          guest_id: string
+          guest_kills: number
+          guest_last_shot: string | null
+          guest_respawn: string | null
+          host_hp: number
+          host_id: string
+          host_kills: number
+          host_last_shot: string | null
+          host_respawn: string | null
+          id: string
+          map: string
+          status: string
+          winner_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "duels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      loyola_duel_hit: {
+        Args: { _heavy?: boolean; _id: string; _weapon: string; _zone: string }
+        Returns: {
+          created_at: string
+          guest_hp: number
+          guest_id: string
+          guest_kills: number
+          guest_last_shot: string | null
+          guest_respawn: string | null
+          host_hp: number
+          host_id: string
+          host_kills: number
+          host_last_shot: string | null
+          host_respawn: string | null
+          id: string
+          map: string
+          status: string
+          winner_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "duels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      loyola_duel_invite: {
+        Args: { _guest: string }
+        Returns: {
+          created_at: string
+          guest_hp: number
+          guest_id: string
+          guest_kills: number
+          guest_last_shot: string | null
+          guest_respawn: string | null
+          host_hp: number
+          host_id: string
+          host_kills: number
+          host_last_shot: string | null
+          host_respawn: string | null
+          id: string
+          map: string
+          status: string
+          winner_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "duels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      loyola_duel_respond: {
+        Args: { _accept: boolean; _id: string }
+        Returns: {
+          created_at: string
+          guest_hp: number
+          guest_id: string
+          guest_kills: number
+          guest_last_shot: string | null
+          guest_respawn: string | null
+          host_hp: number
+          host_id: string
+          host_kills: number
+          host_last_shot: string | null
+          host_respawn: string | null
+          id: string
+          map: string
+          status: string
+          winner_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "duels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      loyola_duel_start: {
+        Args: { _id: string; _map: string }
+        Returns: {
+          created_at: string
+          guest_hp: number
+          guest_id: string
+          guest_kills: number
+          guest_last_shot: string | null
+          guest_respawn: string | null
+          host_hp: number
+          host_id: string
+          host_kills: number
+          host_last_shot: string | null
+          host_respawn: string | null
+          id: string
+          map: string
+          status: string
+          winner_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "duels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      loyola_duel_sync: {
+        Args: { _id: string }
+        Returns: {
+          created_at: string
+          guest_hp: number
+          guest_id: string
+          guest_kills: number
+          guest_last_shot: string | null
+          guest_respawn: string | null
+          host_hp: number
+          host_id: string
+          host_kills: number
+          host_last_shot: string | null
+          host_respawn: string | null
+          id: string
+          map: string
+          status: string
+          winner_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "duels"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       app_role: "admin" | "user"

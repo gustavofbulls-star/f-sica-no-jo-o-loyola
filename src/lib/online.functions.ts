@@ -36,3 +36,59 @@ export const saveOnline = createServerFn({method:'POST'}).middleware([requireSup
     if(error)throw new Error('Não foi possível salvar seu progresso.');
     return {ok:true};
   });
+
+export const listDuels = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+  .handler(async ({context}) => {
+    const {data,error}=await context.supabase.from('duels').select('*').or(`host_id.eq.${context.userId},guest_id.eq.${context.userId}`).order('created_at',{ascending:false}).limit(30);
+    if(error)throw new Error('Não foi possível carregar os convites de X1.');
+    return data;
+  });
+
+const duelId = z.object({ id:z.string().uuid() });
+export const inviteDuel = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ guestId:z.string().uuid() }))
+  .handler(async ({data,context}) => {
+    const {data:duel,error}=await context.supabase.rpc('loyola_duel_invite',{_guest:data.guestId});
+    if(error)throw new Error(error.message);
+    return duel;
+  });
+
+export const respondDuel = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+  .inputValidator(duelId.extend({accept:z.boolean()}))
+  .handler(async ({data,context}) => {
+    const {data:duel,error}=await context.supabase.rpc('loyola_duel_respond',{_id:data.id,_accept:data.accept});
+    if(error)throw new Error(error.message);
+    return duel;
+  });
+
+export const startDuel = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+  .inputValidator(duelId.extend({map:z.enum(['v1','v2'])}))
+  .handler(async ({data,context}) => {
+    const {data:duel,error}=await context.supabase.rpc('loyola_duel_start',{_id:data.id,_map:data.map});
+    if(error)throw new Error(error.message);
+    return duel;
+  });
+
+export const syncDuel = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+  .inputValidator(duelId)
+  .handler(async ({data,context}) => {
+    const {data:duel,error}=await context.supabase.rpc('loyola_duel_sync',{_id:data.id});
+    if(error)throw new Error(error.message);
+    return duel;
+  });
+
+export const hitDuel = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+  .inputValidator(duelId.extend({weapon:z.enum(['pistol','rifle','sniper','knife']),zone:z.enum(['head','body','legs']),heavy:z.boolean().optional()}))
+  .handler(async ({data,context}) => {
+    const {data:duel,error}=await context.supabase.rpc('loyola_duel_hit',{_id:data.id,_weapon:data.weapon,_zone:data.zone,_heavy:data.heavy??false});
+    if(error)throw new Error(error.message);
+    return duel;
+  });
+
+export const cancelDuel = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+  .inputValidator(duelId)
+  .handler(async ({data,context}) => {
+    const {data:duel,error}=await context.supabase.rpc('loyola_duel_cancel',{_id:data.id});
+    if(error)throw new Error(error.message);
+    return duel;
+  });

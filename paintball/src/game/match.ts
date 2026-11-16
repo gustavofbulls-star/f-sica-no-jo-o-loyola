@@ -38,7 +38,17 @@ export interface MatchOptions {
   onSettings(s: { sens: number; volume: number }): void;
   /** Player got a kill with this weapon. */
   onKill?(weapon: WeaponId): void;
+  /** Two-player online duel. Hits and rewards are confirmed by the school server. */
+  duel?: {
+    id: string;
+    selfId: string;
+    opponentName: string;
+    onState(state: DuelNetState): void;
+    onHit(weapon: WeaponId, zone: HitZone, heavy: boolean): void;
+  };
 }
+export interface DuelNetState { id:string; x:number; y:number; z:number; yaw:number; pitch:number; crouch:number; weapon:WeaponId; alive:boolean }
+export interface DuelRowView { id:string; host_id:string; guest_id:string; status:string; host_hp:number; guest_hp:number; host_kills:number; guest_kills:number; host_respawn:string|null; guest_respawn:string|null }
 export interface MatchResult { won: boolean; draw: boolean; kills: number; deaths: number; headshots: number; score: [number, number]; minutes: number }
 
 const NAMES: [string[], string[]] = [
@@ -96,6 +106,9 @@ export class Match {
   private tmpHit: RayHit = { box: -1, nx: 0, ny: 0, nz: 0 };
   private aimName = "";
   private boardT = 0; private boardShown = false;
+  private duelTarget: DuelNetState | null = null;
+  private duelPending: DuelRowView | null = null;
+  private duelNetT = 0;
 
   constructor(parent: HTMLElement, o: MatchOptions) {
     this.o = o;
@@ -175,20 +188,31 @@ export class Match {
       return k === "pistol" ? ["pistol", "knife"] : [k, "pistol", "knife"];
     };
     let id = 1;
-    for (const team of [0, 1] as TeamId[]) {
-      const names = [...NAMES[team]!].sort(() => Math.random() - 0.5);
-      for (let i = 0; i < BOTS_PER_TEAM; i++) {
-        const a = new Actor(id++, names[i]!, team, false, SKINS[(i * 3 + team * 5) % SKINS.length]!);
-        a.giveLoadout(botLoad(i));
-        a.model = this.models.character(a.skin, TEAM_INFO[team].color, a.weapon.id, a.name);
-        this.buildBotGuns(a);
-        this.scene.add(a.model.root);
-        this.actors.push(a);
-        this.brains.push(new BotBrain(a));
-        if (team === o.team) this.tags.push(this.nameTag(a));
+    if (o.duel) {
+      const enemyTeam = (o.team === 0 ? 1 : 0) as TeamId;
+      const enemy = new Actor(id++, o.duel.opponentName, enemyTeam, false, "b");
+      enemy.giveLoadout(["pistol", "rifle", "sniper", "knife"]);
+      enemy.model = this.models.character(enemy.skin, TEAM_INFO[enemyTeam].color, enemy.weapon.id, enemy.name);
+      this.buildBotGuns(enemy); this.scene.add(enemy.model.root);
+      this.actors.push(enemy); this.brains.push(null); this.tags.push(this.nameTag(enemy));
+      this.timeLeft = 3600;
+    } else {
+      for (const team of [0, 1] as TeamId[]) {
+        const names = [...NAMES[team]!].sort(() => Math.random() - 0.5);
+        for (let i = 0; i < BOTS_PER_TEAM; i++) {
+          const a = new Actor(id++, names[i]!, team, false, SKINS[(i * 3 + team * 5) % SKINS.length]!);
+          a.giveLoadout(botLoad(i));
+          a.model = this.models.character(a.skin, TEAM_INFO[team].color, a.weapon.id, a.name);
+          this.buildBotGuns(a);
+          this.scene.add(a.model.root);
+          this.actors.push(a);
+          this.brains.push(new BotBrain(a));
+          if (team === o.team) this.tags.push(this.nameTag(a));
+        }
       }
     }
     for (const a of this.actors) this.respawn(a, true);
+    if (o.duel) for (const a of this.actors) a.armor = 0;
 
     this.botWorld = {
       phys: this.phys, nav: this.nav, actors: this.actors, time: 0, diff: this.diff, gravity: BALL_G, intel: this.intel, hotspots: this.hotspots, noise: this.noise,
@@ -206,6 +230,7 @@ export class Match {
     o.onProgress(1, "Pronto!");
     this.state = "play";
     this.last = performance.now();
+    if (this.duelPending) this.applyDuel(this.duelPending);
     this.raf = requestAnimationFrame(this.loop);
     this.el.dataset["sceneReady"] = "1";
   }
@@ -395,6 +420,7 @@ export class Match {
     const w = a.weapon, def = WEAPONS[w.id];
     a.protectT = 0;
     if (w.id === "knife") {
+      a.heavy = heavy;
       a.fireCd = heavy ? KNIFE_HEAVY.interval : def.interval;
       if (a.isPlayer) this.vm.slash(heavy);
       this.sfx.knife(a.isPlayer ? undefined : a.x, a.y, a.z);
@@ -498,6 +524,14 @@ export class Match {
 
   private damage(v: Actor, a: Actor, weapon: WeaponId, zone: HitZone, raw: number, hx: number, hy: number, hz: number, dirx = 0, dirz = 0) {
     if (!v.alive) return;
+    if (this.o.duel) {
+      if (a.isPlayer && !v.isPlayer) {
+        if (v.protectT > 0) return;
+        this.o.duel.onHit(weapon, zone, weapon === "knife" && a.heavy);
+        this.hud.hitmarker(zone === "head"); this.sfx.hitMarker(zone === "head");
+      }
+      return;
+    }
     const paint = TEAM_INFO[a.team].paint;
     if (v.protectT > 0) { if (v.isPlayer) this.hud.splat(paint); return; }
     if (v.isPlayer) raw *= this.diff.dmgTakenMul;
@@ -579,6 +613,16 @@ export class Match {
     this.updatePlayer(dt);
     for (let i = 1; i < this.actors.length; i++) {
       const a = this.actors[i]!;
+      if (this.o.duel) {
+        const t = this.duelTarget;
+        if (t) {
+          const blend = Math.min(1, dt * 14);
+          a.x += (t.x - a.x) * blend; a.y += (t.y - a.y) * blend; a.z += (t.z - a.z) * blend;
+          a.yaw = t.yaw; a.pitch = t.pitch; a.crouch = t.crouch; a.vx = (t.x - a.x) / Math.max(dt, .01); a.vz = (t.z - a.z) / Math.max(dt, .01);
+          const wi = a.weapons.findIndex(w => w.id === t.weapon); if (wi >= 0 && wi !== a.cur) { a.cur = wi; this.showBotGun(a); }
+        }
+        continue;
+      }
       if (!a.alive) {
         a.deadT += dt; a.respawnT -= dt;
         if (a.respawnT <= 0) this.respawn(a);
@@ -606,8 +650,47 @@ export class Match {
       p.deadT += dt; p.respawnT -= dt;
       const k = this.killedBy;
       this.hud.dead(true, k?.name ?? "", k?.weapon ?? "pistol", Math.max(0, p.respawnT), k?.head ?? false);
-      if (p.respawnT <= 0) this.respawn(p);
+      if (p.respawnT <= 0 && !this.o.duel) this.respawn(p);
     }
+    if (this.o.duel) {
+      this.duelNetT -= dt;
+      if (this.duelNetT <= 0) {
+        this.duelNetT = .08;
+        this.o.duel.onState({ id:this.o.duel.id, x:p.x, y:p.y, z:p.z, yaw:p.yaw, pitch:p.pitch, crouch:p.crouch, weapon:p.weapon.id, alive:p.alive });
+      }
+    }
+  }
+
+  /** Applies a network position for the other human player. */
+  updateDuelRemote(state: DuelNetState) {
+    if (!this.o.duel || state.id !== this.o.duel.id) return;
+    this.duelTarget = state;
+    const enemy = this.actors[1];
+    if (enemy && !this.duelPending) enemy.alive = state.alive;
+  }
+
+  /** Applies server-confirmed health, kills, respawns and the winner. */
+  applyDuel(row: DuelRowView) {
+    if (!this.o.duel || row.id !== this.o.duel.id) return;
+    this.duelPending = row;
+    if (!this.player || this.actors.length < 2) return;
+    const selfHost = row.host_id === this.o.duel.selfId;
+    const meHp = selfHost ? row.host_hp : row.guest_hp, otherHp = selfHost ? row.guest_hp : row.host_hp;
+    const meRespawn = selfHost ? row.host_respawn : row.guest_respawn, otherRespawn = selfHost ? row.guest_respawn : row.host_respawn;
+    const meKills = selfHost ? row.host_kills : row.guest_kills, otherKills = selfHost ? row.guest_kills : row.host_kills;
+    const syncActor = (a:Actor, hp:number, respawnAt:string|null, kills:number) => {
+      const wasAlive = a.alive; a.hp = hp; a.armor = 0; a.kills = kills; a.score = kills * 100;
+      if (hp <= 0 && wasAlive) {
+        a.alive = false; a.deadT = 0; a.deaths++; a.respawnT = respawnAt ? Math.max(0, (Date.parse(respawnAt) - Date.now()) / 1000) : 5;
+        if (a.isPlayer) { this.killedBy = { name:this.actors[1]!.name, weapon:"pistol", head:false, x:this.actors[1]!.x, z:this.actors[1]!.z }; this.streak = 0; }
+        if (a.isPlayer || this.actors[1] === a) this.hud.feed(this.player.name, this.player.team, this.actors[1]!.name, this.actors[1]!.team, "pistol", false, true);
+      }
+      if (hp > 0 && !a.alive) this.respawn(a);
+    };
+    syncActor(this.player, meHp, meRespawn, meKills); syncActor(this.actors[1]!, otherHp, otherRespawn, otherKills);
+    this.teamScore = [row.host_kills, row.guest_kills];
+    if (row.status === "finished") this.endMatch();
+    if (row.status === "cancelled") this.exit();
   }
 
   private updatePlayer(dt: number) {
@@ -715,7 +798,7 @@ export class Match {
     // HUD
     this.hud.vitals(p.hp, p.armor);
     this.hud.weapon(p.weapons.map((w) => ({ id: w.id, slot: WEAPONS[w.id].slot })), p.weapon.id, p.weapon.mag, p.weapon.reserve, p.reloadT > 0);
-    this.hud.score(this.teamScore[0], this.teamScore[1], this.timeLeft, KILL_LIMIT);
+    this.hud.score(this.teamScore[0], this.teamScore[1], this.timeLeft, this.o.duel ? 15 : KILL_LIMIT);
     const speed = Math.hypot(p.vx, p.vz);
     const spread = (def.spread + p.bloom + def.moveSpread * Math.min(1, speed / def.moveSpeed) + (p.onGround ? 0 : 4)) * (p.crouch > 0.5 ? 0.65 : 1);
     const gapPx = Math.max(3, (Math.tan(spread * DEG) / Math.tan((cam.fov * DEG) / 2)) * (this.renderer.domElement.clientHeight / 2));
@@ -733,7 +816,7 @@ export class Match {
     const showBoard = this.boardHeld || this.state === "ended";
     if (showBoard !== this.boardShown || (showBoard && this.boardT <= 0)) {
       this.boardShown = showBoard; this.boardT = 0.3;
-      this.hud.board(showBoard, this.boardRows(), this.state === "ended" ? "FIM DE PARTIDA" : `${this.diff.label.toUpperCase()} · MATA-MATA EM EQUIPE`);
+      this.hud.board(showBoard, this.boardRows(), this.state === "ended" ? "FIM DE PARTIDA" : this.o.duel ? "X1 ONLINE · PRIMEIRO A 15 ABATES" : `${this.diff.label.toUpperCase()} · MATA-MATA EM EQUIPE`);
     }
     // enemy name under the crosshair (cheap: angle test + LOS every few frames)
     if (Math.floor(this.time * 10) !== Math.floor((this.time - dt) * 10)) this.aimName = this.findAimName();
