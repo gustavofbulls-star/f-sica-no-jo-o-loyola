@@ -19212,7 +19212,7 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 					let t = this.duelTarget;
 					if (t) {
 						let n = Math.min(1, e * 14);
-						r.x += (t.x - r.x) * n, r.y += (t.y - r.y) * n, r.z += (t.z - r.z) * n, r.yaw = t.yaw, r.pitch = t.pitch, r.crouch = t.crouch, r.vx = (t.x - r.x) / Math.max(e, .01), r.vz = (t.z - r.z) / Math.max(e, .01);
+						r.x += (t.x - r.x) * n, r.y += (t.y - r.y) * n, r.z += (t.z - r.z) * n, r.yaw = t.yaw, r.pitch = t.pitch, r.crouch = t.crouch, r.fireCd = t.fireCd || 0, r.reloadT = t.reload ? .1 : 0, r.vx = (t.x - r.x) / Math.max(e, .01), r.vz = (t.z - r.z) / Math.max(e, .01);
 						let i = r.weapons.findIndex((e) => e.id === t.weapon);
 						i >= 0 && i !== r.cur && (r.cur = i, this.showBotGun(r));
 					}
@@ -19252,7 +19252,9 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 				pitch: t.pitch,
 				crouch: t.crouch,
 				weapon: t.weapon.id,
-				alive: t.alive
+				alive: t.alive,
+				fireCd: t.fireCd,
+				reload: t.reloadT > 0
 			})));
 		}
 		updateDuelRemote(e) {
@@ -19265,13 +19267,18 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 			if (!this.o.duel || e.id !== this.o.duel.id || (this.duelPending = e, !this.player || this.actors.length < 2)) return;
 			let t = e.host_id === this.o.duel.selfId, n = t ? e.host_hp : e.guest_hp, r = t ? e.guest_hp : e.host_hp, i = t ? e.host_respawn : e.guest_respawn, a = t ? e.guest_respawn : e.host_respawn, o = t ? e.host_kills : e.guest_kills, s = t ? e.guest_kills : e.host_kills, c = (e, t, n, r) => {
 				let i = e.alive;
-				e.hp = t, e.armor = 0, e.kills = r, e.score = r * 100, t <= 0 && i && (e.alive = !1, e.deadT = 0, e.deaths++, e.respawnT = n ? Math.max(0, (Date.parse(n) - Date.now()) / 1e3) : 5, e.isPlayer && (this.killedBy = {
-					name: this.actors[1].name,
-					weapon: "pistol",
-					head: !1,
-					x: this.actors[1].x,
-					z: this.actors[1].z
-				}, this.streak = 0), (e.isPlayer || this.actors[1] === e) && this.hud.feed(this.player.name, this.player.team, this.actors[1].name, this.actors[1].team, "pistol", !1, !0)), t > 0 && !e.alive && this.respawn(e);
+				if (e.hp = t, e.armor = 0, e.kills = r, e.score = r * 100, t <= 0 && i) {
+					e.alive = !1, e.deadT = 0, e.deaths++, e.respawnT = n ? Math.max(0, (Date.parse(n) - Date.now()) / 1e3) : 5;
+					let t = e.isPlayer ? this.actors[1] : this.player;
+					e.isPlayer && (this.killedBy = {
+						name: t.name,
+						weapon: "pistol",
+						head: !1,
+						x: t.x,
+						z: t.z
+					}, this.streak = 0), this.hud.feed(t.name, t.team, e.name, e.team, "pistol", !1, !0);
+				}
+				t > 0 && !e.alive && this.respawn(e);
 			};
 			c(this.player, n, i, o), c(this.actors[1], r, a, s), this.teamScore = [e.host_kills, e.guest_kills], e.status === "finished" && this.endMatch(), e.status === "cancelled" && this.exit();
 		}

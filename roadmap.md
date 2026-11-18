@@ -1,40 +1,24 @@
-# Roadmap — rodada 2 (escola + paintball)
+# Roadmap — escola + paintball
 
-## Revisão solicitada em 15/11/2026
-- [x] Auditoria de código registrada em revision-status.md; revisão visual não concluída.
-- [x] Reposicionar fita K7, animar porta do esgoto, estabilizar celular/mão.
-- [x] Alçapão do esgoto sempre aberto; chegada à Escola Oculta livre de colisões.
-- [x] Correção de acúmulo de rotações dos bots; pistola inicial automática fora do shop.
-- [x] Mapa examinável e permanência de McLovin no recreio implementados.
-- [x] Armário cinza de tablets removido.
-- [ ] Bloco diante do 3°C: aguardando imagem/posição inequívoca.
-- [x] Cadastro sem e-mail e estrutura de progresso/posição online.
-- [ ] Administrador: senha solicitada recusada como fraca; aguarda senha forte.
-- [ ] Multiplayer completo e X1: apenas fundação entregue nesta revisão; não disponível como partida pronta.
-- [x] Fichas no inventário e troca de 5 pontos por 1 XP.
-- [x] Testes das regras, cadastro e correções locais; limitações registradas em revision-status.md.
+## Revisão final
+- [x] Auditoria da lista original e correções da rodada anterior.
+- [x] Fita K7, porta do esgoto, celular/mão, alçapões e chegada ao subsolo.
+- [x] Bots com rotação estável; pistola inicial fora do Shop.
+- [x] Mapa do esgoto, McLovin no recreio, armário de tablets e bloco do 3°C.
+- [x] Cadastro sem e-mail, progresso/posição, presença, nick e chat online.
+- [x] Relógio comum do ciclo de 10 dias.
+- [x] X1: convite, aceite/recusa, Loyola V1/V2, 3 armas, 15 abates, 100 XP e retorno.
+- [x] Administrador `gustavo` / `Prof. Gustavo` com itens, missões, 999999 XP e 999999 pontos.
+- [x] Fichas no inventário e conversão de 5 pontos por 1 XP.
+- [x] Testes de regras, servidor do X1 e fluxo visual com dois jogadores temporários.
+- [x] ZIP estático para Netlify.
 
-- [ ] Lobby: manter XP/itens, voltar ao 1º dia de aula
-- [ ] Sala do diretor: design realista; olhos flutuando; modelo do diretor (foto); trejeitos/movimento
-- [ ] Bug: preso ao levantar da cadeira do diretor
-- [ ] Coordenação: design + 2 NPCs trabalhando (Vice Diretora Ângela, loira, cabelo no ombro)
-- [ ] Remover bloco marrom do pátio e da frente dos banheiros; banheiros melhores
-- [ ] Paintball: modelos e movimento melhores (bots e jogador)
-- [ ] Mureta perto da escada
-- [ ] Travamento ao entrar em salas (9°B)
-- [ ] Portas batendo nas carteiras: recuar fileiras
-- [ ] Sala dos professores: sofá, balcão café (copos, xícara, pão, chaleira), prateleira (giz, apagador, papéis), armário metálico 2 portas, objetos em cima dos armários (globo, livros, cartolina)
-- [ ] Remover bloco cinza da sala de física
-- [ ] Sala de tablet: +1 mesa redonda com cadeiras
-- [ ] Informática: bancada única em volta (menos porta), PCs (monitor+CPU+mousepad+cadeira), 2/3 ligados com Linux Mint, mesa central maior
-- [ ] Alunos sentados direito (refeitório no recreio)
-- [ ] XP x3 em desafios, água, merenda; +500 por dia completo
-- [ ] Balão de fala do professor invisível de fora da sala
-- [ ] Remover nuvens baixas pequenas
-- [ ] Cidade mais bonita no lado das janelas do 3°B / sala dos professores
-- [ ] NPC McLovin do 1°A (como Muambeira, joia em cima, foto + camiseta)
-- [ ] Missões paintball (1 partida; 20 kills pistola/fuzil/sniper) = 500 XP cada
-- [ ] Trilhas do chão visíveis só na superfície
-- [ ] Suspensão do diretor: −200 XP (mínimo 0)
-- [ ] Escada do refeitório: grade sempre aberta + fechar buraco da parede
-- [ ] ZIP Netlify
+## Lista original do arquivo texto
+- [x] Lobby: manter XP/itens, voltar ao 1º dia de aula.
+- [x] Direção, coordenação, banheiros, sala dos professores e informática reformados.
+- [x] Diretor, Ângela, NPCs, blocos, mureta, carteiras, 9°B e alunos sentados.
+- [x] Paintball com modelos/movimento revisados e quatro missões de 500 XP.
+- [x] XP x3, +500 por dia, fala por sala, trilhas só na superfície e suspensão −200 XP.
+- [x] Cidade, nuvens, McLovin, grade aberta e parede do refeitório.
+
+Observação: a aparência final de cada ambiente deve ser conferida jogando; os testes automatizados confirmam regras, compilação e fluxos principais.

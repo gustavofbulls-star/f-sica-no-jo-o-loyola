@@ -1,30 +1,24 @@
-# Revisão — 15/11/2026
+# Revisão final — 18/11/2026
 
-## Verificado nesta revisão
-- A chegada em (18, -3.6, 2.8) tem espaço livre de colisões.
-- A porta “Entrada do esgoto” gira de 0 até aproximadamente −1.569 radianos; corrigido o temporizador da maçaneta ausente nas portas simples.
-- O alçapão 1 permanece aberto.
-- O armário cinza da sala de tablets foi removido, incluindo colisões.
-- O mapa abre na mochila e fecha pelo X; sem nomes de salas/personagens.
-- Pistola disponível automaticamente, inclusive ao carregar contas antigas; fora do Shop.
-- Cadastro real sem e-mail e entrada online verificados com conta de teste; 13 testes de regras e teste da página inicial passaram.
+## Verificado
+- Chegada ao subsolo livre de colisões; porta do esgoto animada; alçapão permanece aberto.
+- Fita K7 reposicionada; celular/mão sem desaparecer por enquadramento; McLovin permanece no recreio durante o prazo.
+- Armário cinza da sala de tablets e bloco restante diante do 3°C removidos do gerador do mapa.
+- Pistola é inicial, fora do Shop; contas antigas recuperam a pistola automaticamente.
+- Fichas no inventário convertem 5 pontos em 1 XP; mapa antigo do esgoto abre e fecha pelo X.
+- Cadastro sem e-mail, progresso/posição salvos, presença, nick acima da cabeça e chat funcionam.
+- Horário comum: todos entram na mesma fase/aula do ciclo de 10 dias e o relógio continua sincronizado.
+- X1 testado no servidor até 15 abates: vencedor recebe 100 XP e tiros após o fim são bloqueados.
+- Fluxo visual testado com dois jogadores temporários: convite, aceite, criação no Loyola V2, início e primeiro abate sincronizado.
+- Conta administrativa `gustavo` / `Prof. Gustavo` criada com 999999 XP, 999999 pontos, 28 espaços de inventário preenchidos, missões de paintball e aparência preta do professor.
+- 14 testes automatizados passaram; compilação da escola, do paintball e do aplicativo está limpa.
 
-## Implementado, mas precisa de teste jogando
-- Fita K7 reposicionada; mão/celular sem descarte por enquadramento; McLovin permanece no recreio e no prazo de retorno.
-- Animação do paintball restaura rotações antes de acrescentar movimentos de mira/agachamento, evitando acúmulo.
-- Fichas na mochila e troca de 5 pontos por 1 XP.
-- Salvamento online periódico e restauração de posição; presença e chat inicial. Não validado com dois jogadores reais no cenário.
+## Lista original
+Há código para todas as reformas e regras pedidas no arquivo texto: retorno ao lobby, direção/coordenação, banheiros, sala dos professores, informática, carteiras, recompensas, fala por sala, nuvens, cidade, McLovin, missões, suspensão, grade/parede e ZIP. A aparência fina de cada modelo só pode ser confirmada jogando visualmente no computador real.
 
-## Não concluído
-- X1: convites, combate sincronizado/autoritativo, recompensa e retorno; apenas regras e estrutura de salas preparados.
-- Relógio comum contínuo e reservas concorrentes de cadeiras: existe relógio de entrada, não sincronização completa durante o ciclo.
-- Administrador: senha fornecida recusada pelo serviço por ser fraca; login reservado. Nenhuma conta administrativa criada e nenhum privilégio concedido.
-- Bloco cinza na frente do 3°C: não identificado com certeza; falta imagem/posição exata.
-- Revisão visual integral da lista original, sobretudo gestos do diretor, cabelo até o ombro da Ângela e desempenho real no computador da escola.
-
-## Arquivo texto original
-Há código para: persistência local com reinício do dia; reformas da direção/coordenação/banheiros/sala dos professores/informática; mureta; deslocamento de carteiras; redução de buscas de caminhos no 9°B; alinhamento das cadeiras; triplicação das recompensas; bônus de dia; fala somente dentro da sala; nuvens; cidade; McLovin; quatro missões de paintball; trilhas somente na superfície; penalidade de suspensão e grade/parede do refeitório.
-Isso não equivale a confirmar a aparência final ou a fluidez em computadores escolares. Não marcar toda a lista como concluída com base somente no código.
+## Limite do teste
+O X1 foi validado na interface e nas regras do servidor; uma partida WebGL completa com dois navegadores simultâneos não foi executada porque o teste automatizado não usa mira e pointer lock reais.
 
 ## Hospedagem
-A versão online exige o aplicativo com Lovable Cloud; o ZIP estático anterior do Netlify não contém as contas online novas.
+- Publicação pelo Lovable: versão online completa, com contas, progresso, chat e X1.
+- ZIP do Netlify: versão offline/independente; não carrega contas online nem X1, porque o Netlify gratuito serve apenas arquivos estáticos.

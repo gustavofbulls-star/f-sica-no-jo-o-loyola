@@ -152,7 +152,7 @@ export function OnlineGame() {
       <h2 className="font-serif text-xl">{nicknameFor(incoming.host_id)} te convidou para um X1</h2>
       <div className="mt-4 flex gap-2"><Button disabled={busy} onClick={()=>void act(()=>respond({data:{id:incoming.id,accept:true}}))}>Aceitar</Button><Button disabled={busy} variant="secondary" onClick={()=>void act(()=>respond({data:{id:incoming.id,accept:false}}))}>Recusar</Button></div>
     </section>}
-    {panel&&<div className="fixed inset-0 z-[101] flex items-center justify-center bg-background/80 px-4">
+    {panel&&!active&&<div className="fixed inset-0 z-[101] flex items-center justify-center bg-background/80 px-4">
       <section className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-md border border-border bg-card p-6 text-card-foreground">
         <Button variant="ghost" size="icon" className="absolute right-2 top-2" aria-label="Fechar conta online" onClick={()=>setPanel(false)}>×</Button>
         <h1 className="mb-5 font-serif text-2xl">Loyola Online</h1>

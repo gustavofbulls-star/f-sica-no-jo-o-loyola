@@ -47,7 +47,7 @@ export interface MatchOptions {
     onHit(weapon: WeaponId, zone: HitZone, heavy: boolean): void;
   };
 }
-export interface DuelNetState { id:string; x:number; y:number; z:number; yaw:number; pitch:number; crouch:number; weapon:WeaponId; alive:boolean }
+export interface DuelNetState { id:string; x:number; y:number; z:number; yaw:number; pitch:number; crouch:number; weapon:WeaponId; alive:boolean; fireCd:number; reload:boolean }
 export interface DuelRowView { id:string; host_id:string; guest_id:string; status:string; host_hp:number; guest_hp:number; host_kills:number; guest_kills:number; host_respawn:string|null; guest_respawn:string|null }
 export interface MatchResult { won: boolean; draw: boolean; kills: number; deaths: number; headshots: number; score: [number, number]; minutes: number }
 
@@ -618,7 +618,7 @@ export class Match {
         if (t) {
           const blend = Math.min(1, dt * 14);
           a.x += (t.x - a.x) * blend; a.y += (t.y - a.y) * blend; a.z += (t.z - a.z) * blend;
-          a.yaw = t.yaw; a.pitch = t.pitch; a.crouch = t.crouch; a.vx = (t.x - a.x) / Math.max(dt, .01); a.vz = (t.z - a.z) / Math.max(dt, .01);
+          a.yaw = t.yaw; a.pitch = t.pitch; a.crouch = t.crouch; a.fireCd = t.fireCd || 0; a.reloadT = t.reload ? .1 : 0; a.vx = (t.x - a.x) / Math.max(dt, .01); a.vz = (t.z - a.z) / Math.max(dt, .01);
           const wi = a.weapons.findIndex(w => w.id === t.weapon); if (wi >= 0 && wi !== a.cur) { a.cur = wi; this.showBotGun(a); }
         }
         continue;
@@ -656,7 +656,7 @@ export class Match {
       this.duelNetT -= dt;
       if (this.duelNetT <= 0) {
         this.duelNetT = .08;
-        this.o.duel.onState({ id:this.o.duel.id, x:p.x, y:p.y, z:p.z, yaw:p.yaw, pitch:p.pitch, crouch:p.crouch, weapon:p.weapon.id, alive:p.alive });
+        this.o.duel.onState({ id:this.o.duel.id, x:p.x, y:p.y, z:p.z, yaw:p.yaw, pitch:p.pitch, crouch:p.crouch, weapon:p.weapon.id, alive:p.alive, fireCd:p.fireCd, reload:p.reloadT>0 });
       }
     }
   }
@@ -682,8 +682,9 @@ export class Match {
       const wasAlive = a.alive; a.hp = hp; a.armor = 0; a.kills = kills; a.score = kills * 100;
       if (hp <= 0 && wasAlive) {
         a.alive = false; a.deadT = 0; a.deaths++; a.respawnT = respawnAt ? Math.max(0, (Date.parse(respawnAt) - Date.now()) / 1000) : 5;
-        if (a.isPlayer) { this.killedBy = { name:this.actors[1]!.name, weapon:"pistol", head:false, x:this.actors[1]!.x, z:this.actors[1]!.z }; this.streak = 0; }
-        if (a.isPlayer || this.actors[1] === a) this.hud.feed(this.player.name, this.player.team, this.actors[1]!.name, this.actors[1]!.team, "pistol", false, true);
+        const killer = a.isPlayer ? this.actors[1]! : this.player;
+        if (a.isPlayer) { this.killedBy = { name:killer.name, weapon:"pistol", head:false, x:killer.x, z:killer.z }; this.streak = 0; }
+        this.hud.feed(killer.name, killer.team, a.name, a.team, "pistol", false, true);
       }
       if (hp > 0 && !a.alive) this.respawn(a);
     };
