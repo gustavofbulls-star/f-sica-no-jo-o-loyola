@@ -44,7 +44,7 @@
   var applyClock=function(g){
     if(!O||!O.clock)return;
     var elapsed=Math.max(0,Math.floor((O.serverTime+performance.now()-O.joinedAt-Date.UTC(2026,10,15))/1000)),within=elapsed%1800;
-    g.phase=Math.floor(elapsed/1800)%10;g.round=within>=1050?1:0;g.mode=within>=900&&within<1050?'recess':'class';g.classT=within>=1050?within-1050:within;
+    g.phase=Math.floor(elapsed/1800)%10;g.round=within>=1170?1:0;g.mode=within>=900&&within<1170?'recess':'class';g.classT=within>=1170?within-1170:within;
   };
   var startDuel=function(g,d){
     if(!O||O.duelActive)return;O.duelActive=d.duel.id;O.duelReturn={x:g.player.x,y:g.player.y,z:g.player.z,yaw:g.player.yaw,pitch:g.player.pitch,seated:g.player.seated};

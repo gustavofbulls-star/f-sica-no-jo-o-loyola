@@ -55,6 +55,11 @@ rep("E — Examinar o portal (Paintball do Loyola)", "E — Entrar no portal (Pa
 rep("⚠ PORTAL EM BREVE ⚠", "⚡ PORTAL ABERTO ⚡")
 rep("return}this.raf=requestAnimationFrame(this.loop)};nearestFountain", "return}this.__pbPaused||(this.raf=requestAnimationFrame(this.loop))};nearestFountain")
 rep("this.skillXp.fisica=this.xp+this.shopSpentXp", "this.skillXp.fisica=this.xp+this.shopSpentXp+(window.__PB_SPENT?window.__PB_SPENT(this):0)")
+rep("RECREIO! 1 minuto e 15 segundos livres. Pegue a merenda no refeitório.`,4),this.recessT=75,this.fade(()=>{this.mode=`recess`,this.recessT=75,", "RECREIO! 3 minutos e 15 segundos livres. Pegue a merenda no refeitório.`,4),this.recessT=195,this.fade(()=>{this.mode=`recess`,this.recessT=195,")
+rep("return r?t.length>=1?{ok:!1,reason:`limit`", "return r?t.includes(n)?{ok:!1,reason:`limit`")
+rep("Você já comprou o seu item! Cada aluno só pode comprar 1 item.", "Você já comprou este item! Cada aluno pode comprar 1 unidade de cada item.")
+rep("JSON.stringify({id:this.shopPurchased[0],price:this.shopSpentXp})", "JSON.stringify({id:this.shopPurchased[0],ids:this.shopPurchased,price:this.shopSpentXp})")
+rep("let e=JSON.parse(localStorage.getItem(this.purchaseKey())||`null`),t=e?.id?fy(e.id):void 0;if(!t)return;this.shopPurchased=[t.id],this.shopSpentXp=Number(e?.price)||t.price,t.grants.forEach(", "let e=JSON.parse(localStorage.getItem(this.purchaseKey())||`null`),L=(Array.isArray(e?.ids)?e.ids:e?.id?[e.id]:[]).map(fy).filter(Boolean);if(!L.length)return;this.shopPurchased=L.map(t=>t.id),this.shopSpentXp=Number(e?.price)||L.reduce((a,t)=>a+t.price,0);for(let t of L)t.grants.forEach(")
 # --- infrastructure hooks for school mods ---
 rep("try{i=new Ob(r,", "try{i=window.__jlGame=new Ob(r,")
 rep("instanceMatrix.needsUpdate=!0}function Qv(e,t=ah()){", "instanceMatrix.needsUpdate=!0}window.__JLT={Mesh:W,Box:G,Cyl:K,Sphere:us,Plane:os,Torus:ds,Capsule:Ia,Cone:Ra,Extrude:ns,Shape:vo,ShapeGeo:cs,Circle:La,Ring:ss,Ico:as,Std:q,Lam:ws,Basic:xi,Group:zn,Inst:ia,Obj:Rn,CanvasTex:Ma,Sprite:mi,SpriteMat:ei,PointLight:_c,Geo:Ur,Color:Kn,Euler:xn,M4:dn,V3:U,V2:H,Quat:Bt,Box3:ur,TexLoader:$s,F32:jr,merge:Xd,RBox:ef,SRGB:V,qb:q_,rb:J_,cy:Y_,mg:K_,Z:Z};function Qv(e,t=ah()){")

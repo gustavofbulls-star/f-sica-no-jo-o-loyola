@@ -15,5 +15,5 @@ export function schoolClock(now: number) {
   const elapsed = Math.max(0, Math.floor((now - Date.UTC(2026, 10, 15)) / 1000));
   const daySeconds = 1800;
   const within = elapsed % daySeconds;
-  return { phase: Math.floor(elapsed / daySeconds) % 10, round: within >= 1050 ? 1 : 0, mode: within >= 900 && within < 1050 ? 'recess' : 'class', classT: within >= 1050 ? within - 1050 : within };
+  return { phase: Math.floor(elapsed / daySeconds) % 10, round: within >= 1170 ? 1 : 0, mode: within >= 900 && within < 1170 ? 'recess' : 'class', classT: within >= 1170 ? within - 1170 : within };
 }
