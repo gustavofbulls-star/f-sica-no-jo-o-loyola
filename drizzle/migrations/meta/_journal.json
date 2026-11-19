@@ -15,6 +15,13 @@
       "when": 1794787318014,
       "tag": "0001_loyola_duel_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795061737703,
+      "tag": "0002_restrict_profiles_read",
+      "breakpoints": true
     }
   ]
 }
