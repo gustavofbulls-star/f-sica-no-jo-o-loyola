@@ -487,7 +487,7 @@ var oe = class {
 			"knife"
 		].map(o).join("")}</div>
           <button class="pb-btn shop" data-a="shop">Shop de armas</button>
-          <div><div class="pb-note" style="margin-bottom:4px">MAPA</div><div class="pb-seg"><button class="${(e.map || "v1") === "v1" ? "sel" : ""}" data-a="map" data-v="v1">Loyola V1</button><button class="${e.map === "v2" ? "sel" : ""}" data-a="map" data-v="v2">Loyola V2</button></div><div class="pb-note">${e.map === "v2" ? "V2: réplica fiel da escola, sem janelas e sem barricadas." : "V1: escola com barricadas infláveis de paintball."}</div></div>
+          <div><div class="pb-note" style="margin-bottom:4px">MAPA</div><div class="pb-seg"><button class="${(e.map || "v1") === "v1" ? "sel" : ""}" data-a="map" data-v="v1">Loyola V1</button><button class="${e.map === "v2" ? "sel" : ""}" data-a="map" data-v="v2">Loyola V2</button></div><div class="pb-note">${e.map === "v2" ? "V2: o próprio colégio, sem carteiras, cadeiras, mesas, portas e janelas." : "V1: escola com barricadas infláveis de paintball."}</div></div>
           <div><div class="pb-note" style="margin-bottom:4px">DIFICULDADE DOS BOTS</div><div class="pb-seg">${s}</div></div>
           <div><div class="pb-note" style="margin-bottom:4px">GRÁFICOS</div><div class="pb-seg">${c}</div></div>
           <button class="pb-btn dark" data-a="fs">${e.fullscreen ? "☑" : "☐"} Tela cheia ao entrar (protege o Ctrl)</button>
@@ -9152,7 +9152,7 @@ function jl(e, t, n) {
 			mipInt: { value: 0 }
 		},
 		vertexShader: Fl(),
-		fragmentShader: "\n\n			precision mediump float;\n			precision mediump int;\n\n			varying vec3 vOutputDirection;\n\n			uniform sampler2D envMap;\n			uniform float roughness;\n			uniform float mipInt;\n\n			#define ENVMAP_TYPE_CUBE_UV\n			#include <cube_uv_reflection_fragment>\n\n			#define PI 3.14159265359\n\n			// Van der Corput radical inverse\n			float radicalInverse_VdC(uint bits) {\n				bits = (bits << 16u) | (bits >> 16u);\n				bits = ((bits & 0x55555555u) << 1u) | ((bits & 0xAAAAAAAAu) >> 1u);\n				bits = ((bits & 0x33333333u) << 2u) | ((bits & 0xCCCCCCCCu) >> 2u);\n				bits = ((bits & 0x0F0F0F0Fu) << 4u) | ((bits & 0xF0F0F0F0u) >> 4u);\n				bits = ((bits & 0x00FF00FFu) << 8u) | ((bits & 0xFF00FF00u) >> 8u);\n				return float(bits) * 2.3283064365386963e-10; // / 0x100000000\n			}\n\n			// Hammersley sequence\n			vec2 hammersley(uint i, uint N) {\n				return vec2(float(i) / float(N), radicalInverse_VdC(i));\n			}\n\n			// GGX VNDF importance sampling (Eric Heitz 2018)\n			// \"Sampling the GGX Distribution of Visible Normals\"\n			// https://jcgt.org/published/0007/04/01/\n			vec3 importanceSampleGGX_VNDF(vec2 Xi, vec3 V, float roughness) {\n				float alpha = roughness * roughness;\n\n				// Section 3.2: Transform view direction to hemisphere configuration\n				vec3 Vh = normalize(vec3(alpha * V.x, alpha * V.y, V.z));\n\n				// Section 4.1: Orthonormal basis\n				float lensq = Vh.x * Vh.x + Vh.y * Vh.y;\n				vec3 T1 = lensq > 0.0 ? vec3(-Vh.y, Vh.x, 0.0) / sqrt(lensq) : vec3(1.0, 0.0, 0.0);\n				vec3 T2 = cross(Vh, T1);\n\n				// Section 4.2: Parameterization of projected area\n				float r = sqrt(Xi.x);\n				float phi = 2.0 * PI * Xi.y;\n				float t1 = r * cos(phi);\n				float t2 = r * sin(phi);\n				float s = 0.5 * (1.0 + Vh.z);\n				t2 = (1.0 - s) * sqrt(1.0 - t1 * t1) + s * t2;\n\n				// Section 4.3: Reprojection onto hemisphere\n				vec3 Nh = t1 * T1 + t2 * T2 + sqrt(max(0.0, 1.0 - t1 * t1 - t2 * t2)) * Vh;\n\n				// Section 3.4: Transform back to ellipsoid configuration\n				return normalize(vec3(alpha * Nh.x, alpha * Nh.y, max(0.0, Nh.z)));\n			}\n\n			void main() {\n				vec3 N = normalize(vOutputDirection);\n				vec3 V = N; // Assume view direction equals normal for pre-filtering\n\n				vec3 prefilteredColor = vec3(0.0);\n				float totalWeight = 0.0;\n\n				// For very low roughness, just sample the environment directly\n				if (roughness < 0.001) {\n					gl_FragColor = vec4(bilinearCubeUV(envMap, N, mipInt), 1.0);\n					return;\n				}\n\n				// Tangent space basis for VNDF sampling\n				vec3 up = abs(N.z) < 0.999 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);\n				vec3 tangent = normalize(cross(up, N));\n				vec3 bitangent = cross(N, tangent);\n\n				for(uint i = 0u; i < uint(GGX_SAMPLES); i++) {\n					vec2 Xi = hammersley(i, uint(GGX_SAMPLES));\n\n					// For PMREM, V = N, so in tangent space V is always (0, 0, 1)\n					vec3 H_tangent = importanceSampleGGX_VNDF(Xi, vec3(0.0, 0.0, 1.0), roughness);\n\n					// Transform H back to world space\n					vec3 H = normalize(tangent * H_tangent.x + bitangent * H_tangent.y + N * H_tangent.z);\n					vec3 L = normalize(2.0 * dot(V, H) * H - V);\n\n					float NdotL = max(dot(N, L), 0.0);\n\n					if(NdotL > 0.0) {\n						// Sample environment at fixed mip level\n						// VNDF importance sampling handles the distribution filtering\n						vec3 sampleColor = bilinearCubeUV(envMap, L, mipInt);\n\n						// Weight by NdotL for the split-sum approximation\n						// VNDF PDF naturally accounts for the visible microfacet distribution\n						prefilteredColor += sampleColor * NdotL;\n						totalWeight += NdotL;\n					}\n				}\n\n				if (totalWeight > 0.0) {\n					prefilteredColor = prefilteredColor / totalWeight;\n				}\n\n				gl_FragColor = vec4(prefilteredColor, 1.0);\n			}\n		",
+		fragmentShader: "\n\n			precision highp float;\n			precision highp int;\n\n			varying vec3 vOutputDirection;\n\n			uniform sampler2D envMap;\n			uniform float roughness;\n			uniform float mipInt;\n\n			#define ENVMAP_TYPE_CUBE_UV\n			#include <cube_uv_reflection_fragment>\n\n			#define PI 3.14159265359\n\n			// Van der Corput radical inverse\n			float radicalInverse_VdC(uint bits) {\n				bits = (bits << 16u) | (bits >> 16u);\n				bits = ((bits & 0x55555555u) << 1u) | ((bits & 0xAAAAAAAAu) >> 1u);\n				bits = ((bits & 0x33333333u) << 2u) | ((bits & 0xCCCCCCCCu) >> 2u);\n				bits = ((bits & 0x0F0F0F0Fu) << 4u) | ((bits & 0xF0F0F0F0u) >> 4u);\n				bits = ((bits & 0x00FF00FFu) << 8u) | ((bits & 0xFF00FF00u) >> 8u);\n				return float(bits) * 2.3283064365386963e-10; // / 0x100000000\n			}\n\n			// Hammersley sequence\n			vec2 hammersley(uint i, uint N) {\n				return vec2(float(i) / float(N), radicalInverse_VdC(i));\n			}\n\n			// GGX VNDF importance sampling (Eric Heitz 2018)\n			// \"Sampling the GGX Distribution of Visible Normals\"\n			// https://jcgt.org/published/0007/04/01/\n			vec3 importanceSampleGGX_VNDF(vec2 Xi, vec3 V, float roughness) {\n				float alpha = roughness * roughness;\n\n				// Section 3.2: Transform view direction to hemisphere configuration\n				vec3 Vh = normalize(vec3(alpha * V.x, alpha * V.y, V.z));\n\n				// Section 4.1: Orthonormal basis\n				float lensq = Vh.x * Vh.x + Vh.y * Vh.y;\n				vec3 T1 = lensq > 0.0 ? vec3(-Vh.y, Vh.x, 0.0) / sqrt(lensq) : vec3(1.0, 0.0, 0.0);\n				vec3 T2 = cross(Vh, T1);\n\n				// Section 4.2: Parameterization of projected area\n				float r = sqrt(Xi.x);\n				float phi = 2.0 * PI * Xi.y;\n				float t1 = r * cos(phi);\n				float t2 = r * sin(phi);\n				float s = 0.5 * (1.0 + Vh.z);\n				t2 = (1.0 - s) * sqrt(1.0 - t1 * t1) + s * t2;\n\n				// Section 4.3: Reprojection onto hemisphere\n				vec3 Nh = t1 * T1 + t2 * T2 + sqrt(max(0.0, 1.0 - t1 * t1 - t2 * t2)) * Vh;\n\n				// Section 3.4: Transform back to ellipsoid configuration\n				return normalize(vec3(alpha * Nh.x, alpha * Nh.y, max(0.0, Nh.z)));\n			}\n\n			void main() {\n				vec3 N = normalize(vOutputDirection);\n				vec3 V = N; // Assume view direction equals normal for pre-filtering\n\n				vec3 prefilteredColor = vec3(0.0);\n				float totalWeight = 0.0;\n\n				// For very low roughness, just sample the environment directly\n				if (roughness < 0.001) {\n					gl_FragColor = vec4(bilinearCubeUV(envMap, N, mipInt), 1.0);\n					return;\n				}\n\n				// Tangent space basis for VNDF sampling\n				vec3 up = abs(N.z) < 0.999 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);\n				vec3 tangent = normalize(cross(up, N));\n				vec3 bitangent = cross(N, tangent);\n\n				for(uint i = 0u; i < uint(GGX_SAMPLES); i++) {\n					vec2 Xi = hammersley(i, uint(GGX_SAMPLES));\n\n					// For PMREM, V = N, so in tangent space V is always (0, 0, 1)\n					vec3 H_tangent = importanceSampleGGX_VNDF(Xi, vec3(0.0, 0.0, 1.0), roughness);\n\n					// Transform H back to world space\n					vec3 H = normalize(tangent * H_tangent.x + bitangent * H_tangent.y + N * H_tangent.z);\n					vec3 L = normalize(2.0 * dot(V, H) * H - V);\n\n					float NdotL = max(dot(N, L), 0.0);\n\n					if(NdotL > 0.0) {\n						// Sample environment at fixed mip level\n						// VNDF importance sampling handles the distribution filtering\n						vec3 sampleColor = bilinearCubeUV(envMap, L, mipInt);\n\n						// Weight by NdotL for the split-sum approximation\n						// VNDF PDF naturally accounts for the visible microfacet distribution\n						prefilteredColor += sampleColor * NdotL;\n						totalWeight += NdotL;\n					}\n				}\n\n				if (totalWeight > 0.0) {\n					prefilteredColor = prefilteredColor / totalWeight;\n				}\n\n				gl_FragColor = vec4(prefilteredColor, 1.0);\n			}\n		",
 		blending: 0,
 		depthTest: !1,
 		depthWrite: !1
@@ -12621,7 +12621,7 @@ var X, Z, wd, Td, Ed, Dd, Od, kd, Ad, jd, Md, Nd, Pd, Fd, Id, Ld, Rd, zd, Bd, Vd
 		.446,
 		.526,
 		.582
-	], Ad = 20, jd = 512, Md = /*@__PURE__*/ new Xc(), Nd = /*@__PURE__*/ new q(), Pd = null, Fd = 0, Id = 0, Ld = !1, Rd = /*@__PURE__*/ new U(), zd = class {
+	], Ad = 20, jd = 256, Md = /*@__PURE__*/ new Xc(), Nd = /*@__PURE__*/ new q(), Pd = null, Fd = 0, Id = 0, Ld = !1, Rd = /*@__PURE__*/ new U(), zd = class {
 		constructor(e) {
 			this._renderer = e, this._pingPongRenderTarget = null, this._lodMax = 0, this._cubeSize = 0, this._sizeLods = [], this._sigmas = [], this._lodMeshes = [], this._backgroundBox = null, this._cubemapMaterial = null, this._equirectMaterial = null, this._blurMaterial = null, this._ggxMaterial = null;
 		}
@@ -12674,7 +12674,7 @@ var X, Z, wd, Td, Ed, Dd, Od, kd, Ad, jd, Md, Nd, Pd, Fd, Id, Ld, Rd, zd, Bd, Vd
 			if (this._pingPongRenderTarget === null || this._pingPongRenderTarget.width !== e || this._pingPongRenderTarget.height !== t) {
 				this._pingPongRenderTarget !== null && this._dispose(), this._pingPongRenderTarget = kl(e, t, n);
 				let { _lodMax: r } = this;
-				({lodMeshes: this._lodMeshes, sizeLods: this._sizeLods, sigmas: this._sigmas} = Ol(r)), this._blurMaterial = Ml(r, e, t);
+				({lodMeshes: this._lodMeshes, sizeLods: this._sizeLods, sigmas: this._sigmas} = Ol(r)), this._blurMaterial = Ml(r, e, t), this._ggxMaterial = jl(r, e, t);
 			}
 			return r;
 		}
@@ -12732,12 +12732,7 @@ var X, Z, wd, Td, Ed, Dd, Od, kd, Ad, jd, Md, Nd, Pd, Fd, Id, Ld, Rd, zd, Bd, Vd
 			t.autoClear = n;
 		}
 		_applyGGXFilter(e, t, n) {
-			let r = this._renderer, i = this._pingPongRenderTarget;
-			if (this._ggxMaterial === null) {
-				let e = 3 * Math.max(this._cubeSize, 16), t = 4 * this._cubeSize;
-				this._ggxMaterial = jl(this._lodMax, e, t);
-			}
-			let a = this._ggxMaterial, o = this._lodMeshes[n];
+			let r = this._renderer, i = this._pingPongRenderTarget, a = this._ggxMaterial, o = this._lodMeshes[n];
 			o.material = a;
 			let s = a.uniforms, c = n / (this._lodMeshes.length - 1), l = t / (this._lodMeshes.length - 1), u = Math.sqrt(c * c - l * l) * (.05 + c * .95), { _lodMax: d } = this, f = this._sizeLods[n], p = 3 * f * (n > d - Od ? n - d + Od : 0), m = 4 * (this._cubeSize - f);
 			s.envMap.value = e.texture, s.roughness.value = u, s.mipInt.value = d - t, Al(i, p, m, 3 * f, 2 * f), r.setRenderTarget(i), r.render(o, Md), s.envMap.value = i.texture, s.roughness.value = 0, s.mipInt.value = d - n, Al(e, p, m, 3 * f, 2 * f), r.setRenderTarget(e), r.render(o, Md);
@@ -15702,26 +15697,26 @@ async function Ef(e) {
 	let i = new Blob([t]).stream().pipeThrough(new r("gzip"));
 	return await new Response(i).arrayBuffer();
 }
-async function Df(e, t) {
-	let [n, r] = await Promise.all([fetch(e + "map.json"), fetch(e + "map.dat")]);
-	if (!n.ok || !r.ok) throw Error("Não foi possível carregar o mapa do paintball.");
-	let i = await n.json();
+async function Df(e, t, n = "map") {
+	let [r, i] = await Promise.all([fetch(e + n + ".json"), fetch(e + n + ".dat")]);
+	if (!r.ok || !i.ok) throw Error("Não foi possível carregar o mapa do paintball.");
+	let a = await r.json();
 	t?.(.3);
-	let a = await Ef(r);
+	let o = await Ef(i);
 	t?.(.6);
-	let o = (e, t) => {
-		let n = i.layout[e];
+	let s = (e, t) => {
+		let n = a.layout[e];
 		if (!n) throw Error("map: missing " + e);
-		return new t(a, n[0], n[3]);
+		return new t(o, n[0], n[3]);
 	};
 	return {
-		header: i,
-		boxes: o("boxes", Float32Array),
-		colliders: o("colliders", Float32Array),
-		ppos: o("ppos", Uint16Array),
-		pcol: o("pcol", Uint16Array),
-		pidx: o("pidx", Uint32Array),
-		buffer: a,
+		header: a,
+		boxes: s("boxes", Float32Array),
+		colliders: s("colliders", Float32Array),
+		ppos: s("ppos", Uint16Array),
+		pcol: s("pcol", Uint16Array),
+		pidx: s("pidx", Uint32Array),
+		buffer: o,
 		base: e
 	};
 }
@@ -15844,7 +15839,7 @@ async function Nf(e, t, n, r = !0) {
 			t.push(e), n.set(e.t, t);
 		}
 		for (let [r, o] of n) {
-			let n = s(t.load(e.base + "tex/" + i.tex[r]));
+			let n = s(t.load(e.base + (i.texDir || "tex/") + i.tex[r]));
 			n.colorSpace = Cr, n.anisotropy = 4;
 			let c = /* @__PURE__ */ new Map();
 			for (let e of o) {
@@ -16256,9 +16251,9 @@ var Hf = t((() => {
 })), Uf, Wf, Gf, Kf = t((() => {
 	ne(), Uf = .5, Wf = 3, Gf = class {
 		constructor(e, t) {
-			N(this, "phys", void 0), N(this, "x0", void 0), N(this, "z0", void 0), N(this, "w", void 0), N(this, "h", void 0), N(this, "hgt", void 0), N(this, "all", []), N(this, "g", void 0), N(this, "f", void 0), N(this, "par", void 0), N(this, "gen", void 0), N(this, "closed", void 0), N(this, "genId", 1), N(this, "heap", void 0), N(this, "heapN", 0), this.phys = e, this.x0 = t[0], this.z0 = t[1], this.w = Math.ceil((t[2] - t[0]) / Uf), this.h = Math.ceil((t[3] - t[1]) / Uf);
+			N(this, "phys", void 0), N(this, "x0", void 0), N(this, "z0", void 0), N(this, "w", void 0), N(this, "h", void 0), N(this, "hgt", void 0), N(this, "all", []), N(this, "comp", void 0), N(this, "compSize", []), N(this, "mainComp", 0), N(this, "edge", void 0), N(this, "g", void 0), N(this, "f", void 0), N(this, "par", void 0), N(this, "gen", void 0), N(this, "closed", void 0), N(this, "genId", 1), N(this, "heap", void 0), N(this, "heapN", 0), this.phys = e, this.x0 = t[0], this.z0 = t[1], this.w = Math.ceil((t[2] - t[0]) / Uf), this.h = Math.ceil((t[3] - t[1]) / Uf);
 			let n = this.w * this.h * Wf;
-			this.hgt = new Float32Array(n).fill(NaN), this.g = new Float32Array(n), this.f = new Float32Array(n), this.par = new Int32Array(n), this.gen = new Uint32Array(n), this.closed = new Uint32Array(n), this.heap = new Int32Array(n), this.build();
+			this.hgt = new Float32Array(n).fill(NaN), this.g = new Float32Array(n), this.f = new Float32Array(n), this.par = new Int32Array(n), this.gen = new Uint32Array(n), this.closed = new Uint32Array(n), this.heap = new Int32Array(n), this.comp = new Int32Array(n).fill(-1), this.edge = new Uint8Array(n), this.build(), this.label();
 		}
 		cx(e) {
 			return this.x0 + (e % this.w + .5) * Uf;
@@ -16290,9 +16285,53 @@ var Hf = t((() => {
 				for (let t of o) {
 					if (t - c < .25 || s >= Wf) continue;
 					let n = e.groundAt(i, a, t, .2);
-					Math.abs(n - t) > .12 || e.blocked(i, n, a, .3, 1.6) || (this.hgt[r * Wf + s] = n, s++, c = t, this.all.push(r * Wf + s - 1));
+					Math.abs(n - t) > .12 || e.blocked(i, n, a, .3, 1.6) || (this.hgt[r * Wf + s] = n, e.blocked(i, n, a, .5, 1.6) && (this.edge[r * Wf + s] = 1), s++, c = t, this.all.push(r * Wf + s - 1));
 				}
 			}
+		}
+		label() {
+			let e = [], t = 0;
+			for (let n of this.all) {
+				if (this.comp[n] >= 0) continue;
+				let r = 0;
+				for (this.comp[n] = t, e.push(n); e.length;) {
+					let n = e.pop();
+					r++, this.forNeighbors(n, (n) => {
+						this.comp[n] < 0 && (this.comp[n] = t, e.push(n));
+					});
+				}
+				this.compSize.push(r), r > this.compSize[this.mainComp] && (this.mainComp = t), t++;
+			}
+		}
+		forNeighbors(e, t) {
+			let n = Math.floor(e / Wf), r = n % this.w, i = Math.floor(n / this.w), a = this.hgt[e];
+			for (let e = -1; e <= 1; e++) for (let n = -1; n <= 1; n++) {
+				if (!n && !e) continue;
+				let o = r + n, s = i + e;
+				if (o < 0 || s < 0 || o >= this.w || s >= this.h) continue;
+				let c = this.layerAt(s * this.w + o, a);
+				c < 0 || n && e && (this.layerAt(i * this.w + o, a) < 0 || this.layerAt(s * this.w + r, a) < 0) || t(c, !!(n && e));
+			}
+		}
+		nearestIn(e, t, n, r, i = 40) {
+			let a = Math.floor((e - this.x0) / Uf), o = Math.floor((n - this.z0) / Uf);
+			for (let e = 0; e <= i; e++) {
+				let n = -1, i = Infinity;
+				for (let s = -e; s <= e; s++) for (let c = -e; c <= e; c++) {
+					if (Math.max(Math.abs(c), Math.abs(s)) !== e) continue;
+					let l = a + c, u = o + s;
+					if (l < 0 || u < 0 || l >= this.w || u >= this.h) continue;
+					let d = u * this.w + l;
+					for (let e = 0; e < Wf; e++) {
+						let a = d * Wf + e, o = this.hgt[a];
+						if (Number.isNaN(o) || this.comp[a] !== r) continue;
+						let s = Math.abs(o - t) * 3 + +!!this.edge[a];
+						s < i && (i = s, n = a);
+					}
+				}
+				if (n >= 0) return n;
+			}
+			return -1;
 		}
 		nearest(e, t, n, r = 6) {
 			let i = Math.floor((e - this.x0) / Uf), a = Math.floor((n - this.z0) / Uf), o = -1, s = Infinity;
@@ -16323,7 +16362,7 @@ var Hf = t((() => {
 				let a = t / o, c = e + (r - e) * a, l = n + (i - n) * a, u = Math.floor((c - this.x0) / Uf), d = Math.floor((l - this.z0) / Uf);
 				if (u < 0 || d < 0 || u >= this.w || d >= this.h) return !1;
 				let f = this.layerAt(d * this.w + u, s, .35);
-				if (f < 0) return !1;
+				if (f < 0 || this.edge[f] && t < o) return !1;
 				s = this.hgt[f];
 			}
 			return !0;
@@ -16349,7 +16388,7 @@ var Hf = t((() => {
 			return this.heapN > 0 && (e[i] = r), n;
 		}
 		path(e, t, n = 12e3) {
-			if (e < 0 || t < 0) return null;
+			if (e < 0 || t < 0 || this.comp[e] !== this.comp[t]) return null;
 			let r = ++this.genId, i = this.nodeX(t), a = this.nodeZ(t);
 			this.heapN = 0, this.g[e] = 0, this.f[e] = Math.hypot(this.nodeX(e) - i, this.nodeZ(e) - a), this.par[e] = -1, this.gen[e] = r, this.push(e);
 			let o = !1, s = 0;
@@ -16368,7 +16407,7 @@ var Hf = t((() => {
 					if (o < 0 || s < 0 || o >= this.w || s >= this.h) continue;
 					let c = this.layerAt(s * this.w + o, d);
 					if (c < 0 || this.closed[c] === r || n && t && (this.layerAt(u * this.w + o, d) < 0 || this.layerAt(s * this.w + l, d) < 0)) continue;
-					let f = (n && t ? 1.414 : 1) * Uf + Math.abs(this.hgt[c] - d), p = this.g[e] + f;
+					let f = (n && t ? 1.414 : 1) * Uf + Math.abs(this.hgt[c] - d) + (this.edge[c] ? .45 : 0), p = this.g[e] + f;
 					this.gen[c] === r && p >= this.g[c] || (this.gen[c] = r, this.g[c] = p, this.par[c] = e, this.f[c] = p + Math.hypot(this.nodeX(c) - i, this.nodeZ(c) - a) * 1.15, this.push(c));
 				}
 			}
@@ -16494,12 +16533,12 @@ var Hf = t((() => {
 		return e;
 	}, Zf = class {
 		constructor(e, t = Math.random) {
-			N(this, "me", void 0), N(this, "target", null), N(this, "reactT", 0), N(this, "senseT", Math.random() * .2), N(this, "path", null), N(this, "pi", 0), N(this, "goal", null), N(this, "needPath", !0), N(this, "strafeDir", 1), N(this, "strafeT", 0), N(this, "burstLeft", 0), N(this, "burstPause", 0), N(this, "errX", 0), N(this, "errY", 0), N(this, "errT", 0), N(this, "aimHead", !1), N(this, "stuckT", 0), N(this, "lastX", 0), N(this, "lastZ", 0), N(this, "crouchT", 0), N(this, "wantCrouch", !1), N(this, "investigate", null), N(this, "settleT", 0), N(this, "lastSeenT", -99), N(this, "role", void 0), this.me = e;
+			N(this, "me", void 0), N(this, "target", null), N(this, "reactT", 0), N(this, "senseT", Math.random() * .2), N(this, "path", null), N(this, "pi", 0), N(this, "goal", null), N(this, "needPath", !0), N(this, "strafeDir", 1), N(this, "strafeT", 0), N(this, "burstLeft", 0), N(this, "burstPause", 0), N(this, "errX", 0), N(this, "errY", 0), N(this, "errT", 0), N(this, "aimHead", !1), N(this, "stuckT", 0), N(this, "lastX", 0), N(this, "lastZ", 0), N(this, "stuckN", 0), N(this, "sideT", 0), N(this, "sideX", 0), N(this, "sideZ", 0), N(this, "failN", 0), N(this, "crouchT", 0), N(this, "wantCrouch", !1), N(this, "investigate", null), N(this, "settleT", 0), N(this, "lastSeenT", -99), N(this, "role", void 0), this.me = e;
 			let n = t();
 			this.role = e.weapons[0]?.id === "sniper" ? "hold" : n < .3 ? "flank" : "rush";
 		}
 		reset() {
-			this.target = null, this.path = null, this.goal = null, this.needPath = !0, this.investigate = null, this.burstLeft = 0;
+			this.target = null, this.path = null, this.goal = null, this.needPath = !0, this.investigate = null, this.burstLeft = 0, this.stuckN = 0, this.failN = 0, this.sideT = 0;
 		}
 		pickGoal(e) {
 			let t = this.me, n = e.intel[t.team].filter((t) => e.time - t.t < 9);
@@ -16605,14 +16644,25 @@ var Hf = t((() => {
 				l = a * f + c * m * (i.id === "sniper" ? .3 : 1), u = s * f + d * m * (i.id === "sniper" ? .3 : 1), m && !f && (p *= .55), this.path = null, this.needPath = !0;
 			} else {
 				if (this.wantCrouch = !1, (!this.goal || this.needPath) && (this.goal || this.pickGoal(t), this.goal && t.tryPath())) {
-					let e = t.nav.nearest(n.x, n.y, n.z), r = t.nav.nearest(this.goal[0], this.goal[1], this.goal[2]);
-					this.path = t.nav.path(e, r), this.pi = 0, this.needPath = !1, this.path || (this.goal = null);
+					let e = t.nav, r = e.nearest(n.x, n.y, n.z);
+					if (r < 0 && (r = e.nearest(n.x, n.y, n.z, 14)), r < 0 || e.compSize[e.comp[r]] < 400) t.unstick(n), this.goal = null, this.needPath = !0, this.path = null;
+					else {
+						let i = e.nearest(this.goal[0], this.goal[1], this.goal[2]);
+						(i < 0 || e.comp[i] !== e.comp[r]) && (i = e.nearestIn(this.goal[0], this.goal[1], this.goal[2], e.comp[r])), this.path = e.path(r, i), this.pi = 0, this.needPath = !1, !this.path || this.path.length < 3 ? (this.goal = null, this.path = null, this.needPath = !0, ++this.failN >= 4 && (this.failN = 0, t.unstick(n))) : this.failN = 0;
+					}
 				}
 				if (this.path && this.pi * 3 < this.path.length) {
 					let e = this.path[this.pi * 3], t = this.path[this.pi * 3 + 2], r = e - n.x, i = t - n.z, a = Math.hypot(r, i);
-					a < .45 ? this.pi++ : (l = r / a, u = i / a), this.pi * 3 >= this.path.length && (this.goal = null, this.needPath = !0, this.path = null);
+					a < (this.pi * 3 + 3 < this.path.length ? .7 : .45) ? this.pi++ : (l = r / a, u = i / a), this.pi * 3 >= this.path.length && (this.goal = null, this.needPath = !0, this.path = null);
+				} else !this.needPath && !this.path && (this.needPath = !0);
+				if (this.sideT > 0 && (this.sideT -= e, l = this.sideX, u = this.sideZ), this.stuckT += e, this.stuckT > 1) {
+					if (Math.hypot(n.x - this.lastX, n.z - this.lastZ) < .35 && (l || u || this.goal)) if (this.stuckN++, n.onGround && (n.vy = 5.5), this.stuckN === 2 || this.stuckN === 3) {
+						let e = Math.random() * Math.PI * 2;
+						this.sideX = Math.cos(e), this.sideZ = Math.sin(e), this.sideT = .55, this.path && (this.pi = Math.min(this.pi + 1, this.path.length / 3));
+					} else this.stuckN === 4 ? (this.goal = null, this.needPath = !0, this.path = null) : this.stuckN >= 6 && (t.unstick(n), this.stuckN = 0, this.goal = null, this.needPath = !0, this.path = null);
+					else this.stuckN = 0;
+					this.stuckT = 0, this.lastX = n.x, this.lastZ = n.z;
 				}
-				this.stuckT += e, this.stuckT > 1.2 && (Math.hypot(n.x - this.lastX, n.z - this.lastZ) < .35 && (l || u) && (this.goal = null, this.needPath = !0, n.onGround && (n.vy = 5.5)), this.stuckT = 0, this.lastX = n.x, this.lastZ = n.z);
 			}
 			n.crouch += (+!!this.wantCrouch - n.crouch) * Math.min(1, e * 8), n.crouch > .5 && (p *= .45);
 			let m = Math.hypot(l, u), h = m > 0 ? l / m * p : 0, g = m > 0 ? u / m * p : 0, _ = Math.min(1, e * (n.onGround ? 10 : 2));
@@ -18598,7 +18648,7 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 		"Esfiha",
 		"Guaraná",
 		"Quindim"
-	]], Vm = null, Hm = class {
+	]], Vm = {}, Hm = class {
 		constructor(e, t) {
 			N(this, "el", void 0), N(this, "o", void 0), N(this, "renderer", void 0), N(this, "scene", new po()), N(this, "camera", new no(zm, 1, .05, 230)), N(this, "vm", void 0), N(this, "hud", void 0), N(this, "arena", void 0), N(this, "phys", void 0), N(this, "nav", void 0), N(this, "models", new mm()), N(this, "decals", void 0), N(this, "particles", void 0), N(this, "ballR", void 0), N(this, "balls", []), N(this, "actors", []), N(this, "player", void 0), N(this, "brains", []), N(this, "spawns", [[], []]), N(this, "teamScore", [0, 0]), N(this, "timeLeft", 600), N(this, "time", 0), N(this, "state", "loading"), N(this, "diff", void 0), N(this, "sfx", new ue()), N(this, "keys", /* @__PURE__ */ new Set()), N(this, "mdx", 0), N(this, "mdy", 0), N(this, "lookDX", 0), N(this, "lookDY", 0), N(this, "fireHeld", !1), N(this, "firePressed", !1), N(this, "aimHeld", !1), N(this, "scoped", !1), N(this, "raf", 0), N(this, "last", 0), N(this, "paintColors", D.map((e) => new q(e.paint))), N(this, "botWorld", void 0), N(this, "pathBudget", 0), N(this, "intel", [[], []]), N(this, "noise", []), N(this, "hotspots", []), N(this, "killedBy", null), N(this, "streak", 0), N(this, "lastKillT", -99), N(this, "eyeSmooth", 0), N(this, "frameMs", 16), N(this, "pr", 1), N(this, "prT", 0), N(this, "menuEl", null), N(this, "clickEl", void 0), N(this, "boardHeld", !1), N(this, "reloadTotal", 0), N(this, "tags", []), N(this, "startedAt", performance.now()), N(this, "disposed", !1), N(this, "tmpHit", {
 				box: -1,
@@ -18664,15 +18714,17 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 		}
 		async init() {
 			let e = this.o;
-			e.onProgress(.05, "Abrindo o portal…"), Vm || (Vm = await Df(e.base, (t) => e.onProgress(.05 + t * .4, "Construindo a réplica do Colégio Loyola…")));
-			let t = Vm;
+			e.onProgress(.05, "Abrindo o portal…");
+			let t = e.map === "v2" ? "map2" : "map";
+			Vm[t] || (Vm[t] = await Df(e.base, (t) => e.onProgress(.05 + t * .4, "Construindo a réplica do Colégio Loyola…"), t));
+			let n = Vm[t];
 			e.onProgress(.5, "Chamando os jogadores…"), await this.models.load(e.base), e.onProgress(.62, "Montando o mapa…");
-			let n = this.renderer = new wf({
+			let r = this.renderer = new wf({
 				antialias: e.quality !== "baixa",
 				powerPreference: "high-performance",
 				stencil: !1
 			});
-			this.pr = Math.min(window.devicePixelRatio || 1, e.quality === "alta" ? 2 : e.quality === "media" ? 1.25 : .85), n.setPixelRatio(this.pr), n.outputColorSpace = Cr, n.toneMapping = 4, n.toneMappingExposure = 1.05, n.shadowMap.enabled = e.quality !== "baixa", n.shadowMap.type = 1, n.shadowMap.autoUpdate = !1, n.autoClear = !1, this.el.appendChild(n.domElement), this.el.appendChild(this.clickEl), this.camera.rotation.order = "YXZ", this.scene.add(this.camera), this.arena = await Nf(t, this.scene, e.quality, e.map !== "v2"), e.onProgress(.78, "Calculando rotas dos bots…"), await new Promise((e) => setTimeout(e, 0)), this.phys = Vf(t, e.map !== "v2"), this.nav = new Gf(this.phys, t.header.bounds);
+			this.pr = Math.min(window.devicePixelRatio || 1, e.quality === "alta" ? 2 : e.quality === "media" ? 1.25 : .85), r.setPixelRatio(this.pr), r.outputColorSpace = Cr, r.toneMapping = 4, r.toneMappingExposure = 1.05, r.shadowMap.enabled = e.quality !== "baixa", r.shadowMap.type = 1, r.shadowMap.autoUpdate = !1, r.autoClear = !1, this.el.appendChild(r.domElement), this.el.appendChild(this.clickEl), this.camera.rotation.order = "YXZ", this.scene.add(this.camera), this.arena = await Nf(n, this.scene, e.quality, e.map !== "v2"), e.onProgress(.78, "Calculando rotas dos bots…"), await new Promise((e) => setTimeout(e, 0)), this.phys = Vf(n, e.map !== "v2"), this.nav = new Gf(this.phys, n.header.bounds);
 			for (let e of x) {
 				let [t, n, r, i] = e.area, a = this.nav.nodesIn(t, n, r, i, e.floorY - .3, e.floorY + .6).filter((t) => Math.hypot(this.nav.nodeX(t) - e.ammo[0], this.nav.nodeZ(t) - e.ammo[1]) > 1.3 && Math.hypot(this.nav.nodeX(t) - e.portal[0], this.nav.nodeZ(t) - e.portal[1]) > 1.4), o = [];
 				for (let e of a.sort(() => Math.random() - .5)) {
@@ -18886,11 +18938,19 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 					5
 				]
 			]) {
-				let t = this.nav.nearest(e[0], e[1], e[2], 8);
-				t >= 0 && this.hotspots.push([
+				let t = this.nav.nearestIn(e[0], e[1], e[2], this.nav.mainComp, 10);
+				t >= 0 && Math.hypot(this.nav.nodeX(t) - e[0], this.nav.nodeZ(t) - e[2]) < 6 && this.hotspots.push([
 					this.nav.nodeX(t),
 					this.nav.nodeY(t),
 					this.nav.nodeZ(t)
+				]);
+			}
+			if (this.hotspots.length < 6) for (let e = 0; e < 24; e++) {
+				let e = this.nav.randomNode();
+				e >= 0 && this.nav.comp[e] === this.nav.mainComp && this.hotspots.push([
+					this.nav.nodeX(e),
+					this.nav.nodeY(e),
+					this.nav.nodeZ(e)
 				]);
 			}
 			e.onProgress(.88, "Distribuindo as armas de paintball…"), this.decals = new Dm(this.scene), this.particles = new Om(this.scene), this.ballR = new km(this.scene, 320);
@@ -18911,9 +18971,9 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 				pz: 0
 			});
 			this.vm = new jm(D[e.team].color), this.hud = new Nm(this.el);
-			let r = new qf(0, e.playerName || "Você", e.team, !0);
-			r.giveLoadout(e.loadout), this.player = r, this.actors.push(r), this.brains.push(null);
-			let i = (e) => {
+			let i = new qf(0, e.playerName || "Você", e.team, !0);
+			i.giveLoadout(e.loadout), this.player = i, this.actors.push(i), this.brains.push(null);
+			let a = (e) => {
 				let t = this.diff.id, n = t === "facil" ? [
 					"rifle",
 					"pistol",
@@ -18941,9 +19001,9 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 					"pistol",
 					"knife"
 				];
-			}, a = 1;
+			}, o = 1;
 			if (e.duel) {
-				let t = +(e.team === 0), n = new qf(a++, e.duel.opponentName, t, !1, "b");
+				let t = +(e.team === 0), n = new qf(o++, e.duel.opponentName, t, !1, "b");
 				n.giveLoadout([
 					"pistol",
 					"rifle",
@@ -18953,8 +19013,8 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 			} else for (let t of [0, 1]) {
 				let n = [...Bm[t]].sort(() => Math.random() - .5);
 				for (let r = 0; r < 6; r++) {
-					let o = new qf(a++, n[r], t, !1, sm[(r * 3 + t * 5) % sm.length]);
-					o.giveLoadout(i(r)), o.model = this.models.character(o.skin, D[t].color, o.weapon.id, o.name), this.buildBotGuns(o), this.scene.add(o.model.root), this.actors.push(o), this.brains.push(new Zf(o)), t === e.team && this.tags.push(this.nameTag(o));
+					let i = new qf(o++, n[r], t, !1, sm[(r * 3 + t * 5) % sm.length]);
+					i.giveLoadout(a(r)), i.model = this.models.character(i.skin, D[t].color, i.weapon.id, i.name), this.buildBotGuns(i), this.scene.add(i.model.root), this.actors.push(i), this.brains.push(new Zf(i)), t === e.team && this.tags.push(this.nameTag(i));
 				}
 			}
 			for (let e of this.actors) this.respawn(e, !0);
@@ -18978,8 +19038,16 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 					];
 				},
 				tryPath: () => this.pathBudget-- > 0,
+				unstick: (e) => {
+					let t = this.nav, n = t.nearestIn(e.x, e.y, e.z, t.mainComp, 60);
+					if (n < 0) {
+						this.respawn(e, !0);
+						return;
+					}
+					e.x = t.nodeX(n), e.y = t.nodeY(n) + .02, e.z = t.nodeZ(n), e.vx = e.vz = e.vy = 0;
+				},
 				fire: (e, t, n, r, i) => this.fire(e, t, n, r, !!i)
-			}, this.sfx.init(), this.sfx.setVolume(e.volume), this.resize(), this.bind(), this.renderer.shadowMap.needsUpdate = !0, e.onProgress(1, "Pronto!"), this.state = "play", this.last = performance.now(), this.duelPending && this.applyDuel(this.duelPending), this.raf = requestAnimationFrame(this.loop), this.el.dataset.sceneReady = "1";
+			}, this.sfx.init(), this.sfx.setVolume(e.volume), this.resize(), this.bind(), this.renderer.shadowMap.needsUpdate = !0, e.onProgress(1, "Pronto!"), this.state = "play", this.last = performance.now(), this.duelPending && this.applyDuel(this.duelPending), this.raf = requestAnimationFrame(this.loop), this.el.dataset.sceneReady = "1", window.__PB_M = this;
 		}
 		buildBotGuns(e) {
 			let t = e.model;
@@ -19202,7 +19270,7 @@ var Sm, Cm, wm, Tm, Em, Dm, Om, km, Am = t((() => {
 				this.timeLeft = 0, this.endMatch();
 				return;
 			}
-			this.pathBudget = 2;
+			this.pathBudget = 3;
 			let t = this.player;
 			for (let t of this.actors) t.tick(e);
 			this.updatePlayer(e);

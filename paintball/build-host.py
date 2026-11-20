@@ -2,8 +2,11 @@
 """Patches the original school game bundle so the physics-lab portal opens Paintball do Loyola,
 then writes the playable site into public/ (jogo.html + assets/ + pb/).
 Run after `vite build -c paintball/vite.config.ts`."""
-import hashlib, os, re, shutil, time
+import hashlib, os, re, shutil, time, runpy
 ROOT = os.path.dirname(os.path.abspath(__file__))
+if os.path.exists(os.path.join(ROOT, 'host', 'v6', 'index.html')):
+    runpy.run_path(os.path.join(ROOT, 'import-v6.py'), run_name='__main__')
+    raise SystemExit(0)
 ORIG = os.path.join(ROOT, "host", "original")
 PUB = os.path.join(ROOT, "..", "public")
 SRC_JS = "index-CJzuF69o.js"

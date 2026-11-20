@@ -1,0 +1,1 @@
+ALTER POLICY chat_read ON public.game_chat TO authenticated USING (created_at >= now() - interval '30 minutes');

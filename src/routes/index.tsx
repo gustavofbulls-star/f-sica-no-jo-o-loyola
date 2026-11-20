@@ -6,10 +6,10 @@ import { OnlineGame } from '@/components/online-game';
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Física no João Loyola — com Paintball do Loyola" },
-      { name: "description", content: "Jogo 3D do Colégio João Loyola com aulas de física, laboratório e o novo modo Paintball do Loyola." },
-      { property: "og:title", content: "Física no João Loyola — com Paintball do Loyola" },
-      { property: "og:description", content: "Jogo 3D do Colégio João Loyola com aulas de física, laboratório e o novo modo Paintball do Loyola." },
+      { title: "Física no João Loyola — Loyola Invertido e Paintball" },
+      { name: "description", content: "Explore o Colégio João Loyola, a Escola Oculta e o Loyola Invertido, com aulas de física, lanchinhos, chat online e Paintball." },
+      { property: "og:title", content: "Física no João Loyola — Loyola Invertido e Paintball" },
+      { property: "og:description", content: "Explore o Colégio João Loyola, a Escola Oculta e o Loyola Invertido, com aulas de física, lanchinhos, chat online e Paintball." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

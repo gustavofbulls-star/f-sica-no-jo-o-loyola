@@ -1,5 +1,12 @@
 # Roadmap — escola + paintball
 
+## Atualização pelos relatórios v5/v6
+- [ ] Importar e conferir o jogo v6 enviado (inclui as mudanças v5).
+- [ ] Integrar lobby/chat v6 às contas e X1 existentes sem duplicar telas.
+- [ ] Testar regras de lanches, relógio online e entrada no jogo.
+- [ ] Limitar leitura do chat público aos últimos 30 minutos, conforme escolha do usuário.
+- [ ] Validar a prévia e salvar a atualização.
+
 ## Revisão final
 - [x] Auditoria da lista original e correções da rodada anterior.
 - [x] Fita K7, porta do esgoto, celular/mão, alçapões e chegada ao subsolo.
