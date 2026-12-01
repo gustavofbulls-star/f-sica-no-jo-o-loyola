@@ -3,3 +3,8 @@ Física no João Loyola — créditos de modelos 3D
 - Comidas e utensílios da cantina e dos lanches: "Food Kit" por Kenney (www.kenney.nl) — licença CC0 (domínio público).
 - Flores, arbustos e capim dos canteiros do pátio: "Nature Crops Pack" por Quaternius (quaternius.com) — licença CC0 (domínio público).
 Os modelos foram recoloridos e otimizados para o jogo.
+
+Versão 9:
+- Armas do Paintball do Loyola: baseadas em "Animated FPS Guns" (pistola, P90 e sniper) por Quaternius (quaternius.com) — licença CC0. Transformadas em marcadores de paintball (loader, cilindro de ar, cano com portas) e recoloridas.
+- Movimento dos alunos, professores, NPCs e do jogador: animações Walk/Run/Idle de "Animated Men Characters" e "Animated Women Characters" por Quaternius — licença CC0, adaptadas ao esqueleto do jogo.
+- Demogorgon: "Universal Animation Library 2" por Quaternius — licença CC0 (golpe com gancho, salto e investida), somadas às animações de zumbi que o Vecna e o IT já usavam.

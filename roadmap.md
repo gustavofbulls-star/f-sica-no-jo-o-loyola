@@ -1,11 +1,11 @@
 # Roadmap — escola + paintball
 
-## Atualização pelos relatórios v5/v6
-- [ ] Importar e conferir o jogo v6 enviado (inclui as mudanças v5).
-- [ ] Integrar lobby/chat v6 às contas e X1 existentes sem duplicar telas.
-- [ ] Testar regras de lanches, relógio online e entrada no jogo.
-- [ ] Limitar leitura do chat público aos últimos 30 minutos, conforme escolha do usuário.
-- [ ] Validar a prévia e salvar a atualização.
+## Atualização pela versão v10 enviada
+- [x] Importar o jogo v10 como material atual (`paintball/host/current/`).
+- [x] Manter a ponte same-origin: contas, presença, chat e X1 do app pai.
+- [x] Testar cadastro/entrada, aula, chat online e gravação no banco.
+- [x] Limpar a conta e o chat de teste.
+- [x] Publicar a versão online.
 
 ## Revisão final
 - [x] Auditoria da lista original e correções da rodada anterior.
