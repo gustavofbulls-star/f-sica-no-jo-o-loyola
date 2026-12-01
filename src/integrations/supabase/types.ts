@@ -32,6 +32,7 @@ export type Database = {
           status: string
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           guest_hp?: number
@@ -91,6 +92,7 @@ export type Database = {
           text: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: never
@@ -119,21 +121,22 @@ export type Database = {
         Row: {
           nickname: string
           room: string
-          state: Json
+          state: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           nickname: string
           room?: string
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
           nickname?: string
           room?: string
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -150,21 +153,22 @@ export type Database = {
       player_saves: {
         Row: {
           points: number
-          snapshot: Json
+          snapshot: NonNullable<Json>
           updated_at: string
           user_id: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
           points?: number
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           updated_at?: string
           user_id: string
           xp?: number
         }
         Update: {
           points?: number
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           updated_at?: string
           user_id?: string
           xp?: number
@@ -181,21 +185,22 @@ export type Database = {
       }
       profiles: {
         Row: {
-          appearance: Json
+          appearance: NonNullable<Json>
           created_at: string
           id: string
           nickname: string
           username: string
         }
+        ComputedFields: never
         Insert: {
-          appearance?: Json
+          appearance?: NonNullable<Json>
           created_at?: string
           id: string
           nickname: string
           username: string
         }
         Update: {
-          appearance?: Json
+          appearance?: NonNullable<Json>
           created_at?: string
           id?: string
           nickname?: string
@@ -209,6 +214,7 @@ export type Database = {
           key: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           key: string
@@ -226,6 +232,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
