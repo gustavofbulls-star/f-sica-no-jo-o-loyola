@@ -1,9 +1,11 @@
 # Roadmap — escola + paintball
 
 ## Desempenho da escola
-- [ ] Otimizar sombras de móveis cobertos e personagens próximos.
-- [ ] Limitar resolução interna e reduzir animação visual de NPCs distantes.
-- [ ] Verificar renderização e manter movimento/sincronização online intactos.
+- [x] Otimizar sombras de móveis cobertos e personagens próximos.
+- [x] Limitar resolução interna e reduzir animação visual de NPCs distantes.
+- [x] Verificar renderização e manter movimento/sincronização online intactos.
+
+Validação: 12 testes passaram; aula real na prévia, também com conta temporária online, sem erros de execução. Em qualidade Média, 34 lotes de móveis deixaram de projetar sombras, 4 NPCs foram ocultados e 89 tiveram animação reduzida; jogadores online ficam isentos. Não medido em computador escolar nem repetido X1 com dois usuários nesta rodada.
 
 ## Atualização pela versão v10 enviada
 - [x] Importar o jogo v10 como material atual (`paintball/host/current/`).

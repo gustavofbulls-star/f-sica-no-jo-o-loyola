@@ -15,11 +15,11 @@ LAZY_IMPORT = re.compile(r'import\("/online/online\.js\?v=[0-9a-f]{8,16}"\)')
 
 
 def optimize_school(school):
-    # Keep GPU detection, replace only v10's visual-performance hooks, before the
-    # quest and online hooks wrap __JL_TICK. Never touch the simulation/network loop.
+    # Keep GPU detection, replace only v10's visual-performance hooks. Install the
+    # replacement last: an imported quest hook overwrites early __JL_TICK handlers.
     start = school.index('  var FURN = null, furnOff = false, frame = 0, prevLevel = 0, base = null;')
     end = school.index('// Account persistence, same-room speech bubbles', start)
-    school = school[:start] + '})();\n' + PERFORMANCE.read_text() + '\n' + school[end:]
+    school = school[:start] + '})();\n' + school[end:]
     patches = [
         ('this.basePixelRatio=Math.min(window.devicePixelRatio||1,n?r.pixelRatioCapMobile:r.pixelRatioCap)',
          'this.basePixelRatio=window.__JL_PIXEL_RATIO(this,0)'),
@@ -35,7 +35,7 @@ def optimize_school(school):
     for before, after in patches:
         assert school.count(before) == 1, f'v10 performance hook changed: {before}'
         school = school.replace(before, after)
-    return school
+    return school + '\n;\n' + PERFORMANCE.read_text()
 
 
 def publish_import():

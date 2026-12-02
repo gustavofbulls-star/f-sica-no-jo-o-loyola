@@ -31,7 +31,7 @@ export function OnlineGame() {
   const line = (text: string, actions: { label: string; action: string; data: unknown }[] = []) => post('jl-net-line', { text, actions });
   const status = () => post('jl-net-status', {
     loggedIn: !!userRef.current, online: onlineRef.current,
-    nickname: nickname.current || userRef.current?.user_metadata['nickname'] || '', count: players.length,
+    nickname: nickname.current || userRef.current?.user_metadata?.['nickname'] || '', count: players.length,
     players: players.map(p => ({ ...p, me: p.user_id === userRef.current?.id })),
   });
   const setAccount = (account: User | null) => { userRef.current = account; setUser(account); };
