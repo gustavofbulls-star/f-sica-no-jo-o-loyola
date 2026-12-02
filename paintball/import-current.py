@@ -10,7 +10,32 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / 'host/current'
 PUBLIC = ROOT.parent / 'public'
 ADAPTER = ROOT / 'host/integration/online.js'
+PERFORMANCE = ROOT / 'host/integration/school-performance.js'
 LAZY_IMPORT = re.compile(r'import\("/online/online\.js\?v=[0-9a-f]{8,16}"\)')
+
+
+def optimize_school(school):
+    # Keep GPU detection, replace only v10's visual-performance hooks, before the
+    # quest and online hooks wrap __JL_TICK. Never touch the simulation/network loop.
+    start = school.index('  var FURN = null, furnOff = false, frame = 0, prevLevel = 0, base = null;')
+    end = school.index('// Account persistence, same-room speech bubbles', start)
+    school = school[:start] + '})();\n' + PERFORMANCE.read_text() + '\n' + school[end:]
+    patches = [
+        ('this.basePixelRatio=Math.min(window.devicePixelRatio||1,n?r.pixelRatioCapMobile:r.pixelRatioCap)',
+         'this.basePixelRatio=window.__JL_PIXEL_RATIO(this,0)'),
+        ('s&&this.frameNo%this.quality.npcAnimFarEvery!==0&&!n.moving',
+         'window.__JL_SKIP_NPC_POSE(this,n)'),
+        ('n.mesh.position.y=n.y+g,n.mesh.rotation.set(0,n.yaw,0)',
+         'window.__JL_NPC_POSED(this,n,g),n.mesh.position.y=n.y+g,n.mesh.rotation.set(0,n.yaw,0)'),
+        ('let t=e>=5?Math.min(this.basePixelRatio,.6):e>=4?Math.min(this.basePixelRatio,.72):e>=3?Math.min(this.basePixelRatio,.9):e>=2?Math.min(this.basePixelRatio,1.15):this.basePixelRatio;',
+         'let t=window.__JL_PIXEL_RATIO(this,e);'),
+        ('this.renderer.setSize(e,t,!1),this.camera.aspect=e/t',
+         'this.renderer.setPixelRatio(window.__JL_PIXEL_RATIO(this,this.perfLevel,e,t)),this.renderer.setSize(e,t,!1),this.camera.aspect=e/t'),
+    ]
+    for before, after in patches:
+        assert school.count(before) == 1, f'v10 performance hook changed: {before}'
+        school = school.replace(before, after)
+    return school
 
 
 def publish_import():
@@ -27,7 +52,7 @@ def publish_import():
     bundles = sorted((SOURCE / 'assets').glob('index-loyola-*.js'))
     assert len(bundles) == 1, [b.name for b in bundles]
     bundle = bundles[0]
-    school = bundle.read_text()
+    school = optimize_school(bundle.read_text())
 
     matches = list(LAZY_IMPORT.finditer(school))
     assert len(matches) == 1, len(matches)

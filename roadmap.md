@@ -1,5 +1,10 @@
 # Roadmap — escola + paintball
 
+## Desempenho da escola
+- [ ] Otimizar sombras de móveis cobertos e personagens próximos.
+- [ ] Limitar resolução interna e reduzir animação visual de NPCs distantes.
+- [ ] Verificar renderização e manter movimento/sincronização online intactos.
+
 ## Atualização pela versão v10 enviada
 - [x] Importar o jogo v10 como material atual (`paintball/host/current/`).
 - [x] Manter a ponte same-origin: contas, presença, chat e X1 do app pai.
