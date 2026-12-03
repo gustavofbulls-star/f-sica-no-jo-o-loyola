@@ -1,5 +1,12 @@
 # Roadmap — escola + paintball
 
+## Nova disciplina, lobby e painel docente
+- [ ] Adicionar “Física” no 3°C com questões gerais de todo o ensino médio alinhadas à BNCC.
+- [ ] Modernizar e aliviar o lobby; remover novidades e recordes gerais.
+- [ ] Criar painel exclusivo do administrador com progresso e alunos online.
+- [ ] Permitir gerenciar questões e editar XP, fichas e progresso dos alunos com validação no servidor.
+- [ ] Testar regras, acesso administrativo, lobby e painel no navegador.
+
 ## Desempenho da escola
 - [x] Otimizar sombras de móveis cobertos e personagens próximos.
 - [x] Limitar resolução interna e reduzir animação visual de NPCs distantes.
