@@ -208,6 +208,52 @@ export type Database = {
         }
         Relationships: []
       }
+      question_overrides: {
+        Row: {
+          active: boolean
+          answer: number
+          created_at: string
+          day: number
+          discipline: string
+          explanation: string
+          id: string
+          options: NonNullable<Json>
+          position: number
+          prompt: string
+          topic: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          answer: number
+          created_at?: string
+          day: number
+          discipline: string
+          explanation: string
+          id: string
+          options: NonNullable<Json>
+          position: number
+          prompt: string
+          topic: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          answer?: number
+          created_at?: string
+          day?: number
+          discipline?: string
+          explanation?: string
+          id?: string
+          options?: NonNullable<Json>
+          position?: number
+          prompt?: string
+          topic?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       registration_limits: {
         Row: {
           attempts: number

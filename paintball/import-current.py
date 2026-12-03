@@ -11,7 +11,33 @@ SOURCE = ROOT / 'host/current'
 PUBLIC = ROOT.parent / 'public'
 ADAPTER = ROOT / 'host/integration/online.js'
 PERFORMANCE = ROOT / 'host/integration/school-performance.js'
+CONTENT = ROOT / 'host/integration/school-content.js'
+PHYSICS = ROOT / 'host/physics-lessons.json'
 LAZY_IMPORT = re.compile(r'import\("/online/online\.js\?v=[0-9a-f]{8,16}"\)')
+
+
+def add_school_content(school):
+    patches = [
+        ('get activeLesson(){return ey[this.discipline][Math.min(this.phase,ey[this.discipline].length-1)]}',
+         'get activeLesson(){return window.__JL_ACTIVE_LESSON(this,ey)}'),
+        ('[`Física II`,`Física III`,`Física e Tecnociência`]',
+         '[`Física`,`Física II`,`Física III`,`Física e Tecnociência`]'),
+        ('className:`grid md:grid-cols-3 gap-3 mt-4`', 'className:`grid sm:grid-cols-2 gap-3 mt-4`'),
+        ('e===`Física III`?`🤖`:e===`Física II`?`🌞`:`👁️`',
+         'e===`Física`?`⚛️`:e===`Física III`?`🤖`:e===`Física II`?`🌞`:`👁️`'),
+        ('e===`Física III`?`Robótica, circuitos e eletromagnetismo`:e===`Física II`?`Energia, Astronomia, luz e espelhos`:`Óptica do olho e instrumentos ópticos`',
+         'e===`Física`?`Mecânica, energia, ondas, eletricidade e Física Moderna`:e===`Física III`?`Robótica, circuitos e eletromagnetismo`:e===`Física II`?`Energia, Astronomia, luz e espelhos`:`Óptica do olho e instrumentos ópticos`'),
+        ('this.phase>=ey[this.discipline].length-1', 'this.phase>=window.__JL_LESSONS(ey,this.discipline).length-1'),
+        ('🎓 Você concluiu todos os 5 dias!', '🎓 Você concluiu todos os dias!'),
+        ('Mt=Math.min(100,(Ot.phase||1)/5*100)', 'Mt=Math.min(100,(Ot.phase||1)/(jt?.length||5)*100)'),
+    ]
+    for before, after in patches:
+        assert school.count(before) >= 1, f'v10 content hook changed: {before}'
+        school = school.replace(before, after)
+    assert school.count('ey[e]') == 3, 'v10 lesson initialization changed'
+    school = school.replace('ey[e]', 'window.__JL_LESSONS(ey,e)')
+    physics = PHYSICS.read_text()
+    return school + '\nwindow.__JL_PHYSICS_LESSONS=' + physics + ';\n' + CONTENT.read_text()
 
 
 def optimize_school(school):
@@ -52,7 +78,7 @@ def publish_import():
     bundles = sorted((SOURCE / 'assets').glob('index-loyola-*.js'))
     assert len(bundles) == 1, [b.name for b in bundles]
     bundle = bundles[0]
-    school = optimize_school(bundle.read_text())
+    school = add_school_content(optimize_school(bundle.read_text()))
 
     matches = list(LAZY_IMPORT.finditer(school))
     assert len(matches) == 1, len(matches)

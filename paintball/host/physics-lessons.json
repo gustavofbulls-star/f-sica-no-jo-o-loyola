@@ -1,0 +1,212 @@
+[
+  {
+    "subject": "Física — Grandezas, movimento e unidades",
+    "teacher": "Prof. Gustavo",
+    "female": false,
+    "shirt": "#151515",
+    "lines": [
+      "Hoje vamos descrever movimentos com grandezas e unidades do Sistema Internacional.",
+      "Posição, deslocamento e distância percorrida não significam sempre a mesma coisa.",
+      "Velocidade média relaciona deslocamento e intervalo de tempo.",
+      "Aceleração mede como a velocidade muda com o tempo.",
+      "Gráficos e modelos ajudam a interpretar fenômenos e tomar decisões baseadas em evidências."
+    ],
+    "summary": "A Cinemática descreve movimentos por posição, deslocamento, velocidade e aceleração. O SI padroniza medidas, enquanto gráficos e equações permitem analisar trajetos, comparar situações e avaliar a segurança no trânsito.",
+    "qs": [
+      {"q":"Qual é a unidade de força no Sistema Internacional?","o":["Newton (N)","Joule (J)","Watt (W)","Pascal (Pa)"],"a":0,"topic":"Grandezas e unidades","explanation":"Força é medida em newtons; 1 N equivale a 1 kg·m/s²."},
+      {"q":"Um ciclista percorre 600 m em 60 s. Qual é sua velocidade escalar média?","o":["6 m/s","10 m/s","36 m/s","60 m/s"],"a":1,"topic":"Velocidade média","explanation":"v = Δs/Δt = 600/60 = 10 m/s."},
+      {"q":"Em um movimento uniformemente variado, o que a aceleração indica?","o":["A posição inicial","A massa do corpo","A taxa de variação da velocidade","A distância total percorrida"],"a":2,"topic":"Aceleração","explanation":"Aceleração é a variação da velocidade dividida pelo intervalo de tempo."},
+      {"q":"Um carro parte do repouso e mantém aceleração de 2 m/s² por 5 s. Qual velocidade atinge?","o":["2,5 m/s","5 m/s","7 m/s","10 m/s"],"a":3,"topic":"Movimento uniformemente variado","explanation":"v = v₀ + a·t = 0 + 2·5 = 10 m/s."},
+      {"q":"Em um gráfico de posição por tempo de um movimento uniforme, a inclinação representa...","o":["A velocidade","A força resultante","A massa","A energia cinética"],"a":0,"topic":"Leitura de gráficos","explanation":"No gráfico s × t, a inclinação é Δs/Δt, isto é, a velocidade."}
+    ]
+  },
+  {
+    "subject": "Física — Forças e Leis de Newton",
+    "teacher": "Prof. Gustavo",
+    "female": false,
+    "shirt": "#151515",
+    "lines": [
+      "As Leis de Newton relacionam forças e mudanças no movimento.",
+      "Quando a força resultante é nula, a velocidade vetorial permanece constante.",
+      "A segunda lei associa força resultante, massa e aceleração.",
+      "Forças sempre aparecem em pares de ação e reação, aplicadas em corpos diferentes.",
+      "Atrito e peso são essenciais para analisar situações cotidianas e tecnológicas."
+    ],
+    "summary": "A Dinâmica explica movimentos por meio das forças. A inércia, a relação F = m·a e o par ação–reação permitem interpretar transporte, esportes, máquinas e medidas de segurança.",
+    "qs": [
+      {"q":"Se a força resultante sobre um corpo é nula, ele...","o":["Pára necessariamente","Mantém velocidade vetorial constante","Acelera sempre","Perde sua massa"],"a":1,"topic":"Primeira Lei de Newton","explanation":"Sem força resultante, o corpo permanece em repouso ou em movimento retilíneo uniforme."},
+      {"q":"Uma força resultante de 24 N atua sobre um corpo de 6 kg. Qual é a aceleração?","o":["0,25 m/s²","3 m/s²","4 m/s²","144 m/s²"],"a":2,"topic":"Segunda Lei de Newton","explanation":"a = F/m = 24/6 = 4 m/s²."},
+      {"q":"Ao remar, a pá empurra a água para trás e o barco avança. Isso ilustra...","o":["A conservação da massa","A inércia térmica","A ausência de atrito","A ação e reação"],"a":3,"topic":"Terceira Lei de Newton","explanation":"A água exerce na pá e no barco uma força de mesma intensidade e sentido oposto."},
+      {"q":"Qual é o peso aproximado de uma mochila de 5 kg, usando g = 10 m/s²?","o":["50 N","5 N","10 N","0,5 N"],"a":0,"topic":"Força peso","explanation":"P = m·g = 5·10 = 50 N."},
+      {"q":"Por que o cinto de segurança é importante numa frenagem brusca?","o":["Elimina a massa do passageiro","Aumenta a aceleração do carro","Retém o passageiro, que tende a continuar em movimento","Transforma força em temperatura"],"a":2,"topic":"Inércia e segurança","explanation":"Por inércia, o passageiro tende a manter o movimento; o cinto exerce força para desacelerá-lo com o veículo."}
+    ]
+  },
+  {
+    "subject": "Física — Trabalho, energia e potência",
+    "teacher": "Prof. Gustavo",
+    "female": false,
+    "shirt": "#151515",
+    "lines": [
+      "Energia pode ser transformada e transferida, mas não é criada nem destruída.",
+      "Trabalho mecânico mede transferência de energia por uma força ao longo de um deslocamento.",
+      "Energia cinética depende da massa e da velocidade.",
+      "Energia potencial gravitacional depende da altura em relação a uma referência.",
+      "Potência relaciona a energia transferida ao tempo necessário."
+    ],
+    "summary": "A conservação da energia conecta máquinas, geração elétrica, transporte e sustentabilidade. Trabalho, energia e potência ajudam a comparar consumo, eficiência e impactos de diferentes tecnologias.",
+    "qs": [
+      {"q":"Qual é a energia cinética de um corpo de 2 kg a 3 m/s?","o":["3 J","6 J","9 J","18 J"],"a":2,"topic":"Energia cinética","explanation":"Ec = m·v²/2 = 2·9/2 = 9 J."},
+      {"q":"Um objeto de 4 kg está a 5 m de altura. Com g = 10 m/s², sua energia potencial vale...","o":["20 J","40 J","100 J","200 J"],"a":3,"topic":"Energia potencial gravitacional","explanation":"Ep = m·g·h = 4·10·5 = 200 J."},
+      {"q":"Uma máquina realiza 600 J de trabalho em 3 s. Qual é sua potência média?","o":["200 W","1.800 W","60 W","600 W"],"a":0,"topic":"Potência","explanation":"P = E/Δt = 600/3 = 200 W."},
+      {"q":"Numa queda livre sem resistência do ar, ocorre principalmente...","o":["Aumento da energia total","Transformação de energia potencial em cinética","Destruição da energia mecânica","Transformação de massa em velocidade"],"a":1,"topic":"Conservação da energia","explanation":"A altura e a energia potencial diminuem enquanto a velocidade e a energia cinética aumentam."},
+      {"q":"Uma lâmpada mais eficiente é aquela que...","o":["Consome mais potência para a mesma luz","Transforma toda energia em calor","Produz a mesma iluminação consumindo menos energia","Não transfere energia"],"a":2,"topic":"Eficiência energética","explanation":"Maior eficiência significa obter o mesmo efeito útil com menor consumo de energia."}
+    ]
+  },
+  {
+    "subject": "Física — Quantidade de movimento, pressão e fluidos",
+    "teacher": "Prof. Gustavo",
+    "female": false,
+    "shirt": "#151515",
+    "lines": [
+      "A quantidade de movimento é útil para analisar colisões e sistemas isolados.",
+      "Num sistema isolado, a quantidade de movimento total se conserva.",
+      "Pressão relaciona uma força perpendicular à área de aplicação.",
+      "Em fluidos, densidade e pressão explicam flutuação e diversos equipamentos.",
+      "Esses modelos orientam tecnologias de segurança, hidráulica e transporte."
+    ],
+    "summary": "A conservação da quantidade de movimento explica colisões e recuos. Pressão, densidade e empuxo permitem compreender freios hidráulicos, embarcações, variações atmosféricas e segurança em impactos.",
+    "qs": [
+      {"q":"Qual é a quantidade de movimento de um corpo de 3 kg com velocidade de 4 m/s?","o":["0,75 kg·m/s","7 kg·m/s","12 kg·m/s","24 kg·m/s"],"a":2,"topic":"Quantidade de movimento","explanation":"p = m·v = 3·4 = 12 kg·m/s."},
+      {"q":"Numa colisão de um sistema isolado, permanece constante...","o":["A quantidade de movimento total","A velocidade de cada corpo","A energia cinética de cada corpo","A força de atrito"],"a":0,"topic":"Conservação da quantidade de movimento","explanation":"Sem força externa resultante, o vetor quantidade de movimento total se conserva."},
+      {"q":"Uma força de 100 N é aplicada perpendicularmente sobre 0,5 m². Qual é a pressão?","o":["50 Pa","100 Pa","200 Pa","500 Pa"],"a":2,"topic":"Pressão","explanation":"p = F/A = 100/0,5 = 200 Pa."},
+      {"q":"Por que uma faca afiada corta com mais facilidade?","o":["Sua massa aumenta","A área menor produz maior pressão para a mesma força","Ela elimina o atrito","A gravidade fica maior"],"a":1,"topic":"Pressão e área","explanation":"Para a mesma força, reduzir a área aumenta a pressão sobre o material."},
+      {"q":"O empuxo sobre um corpo imerso num fluido corresponde...","o":["Ao peso do fluido deslocado","À massa do corpo em newtons","À pressão atmosférica apenas","À velocidade do fluido"],"a":0,"topic":"Princípio de Arquimedes","explanation":"O empuxo tem intensidade igual ao peso do volume de fluido deslocado."}
+    ]
+  },
+  {
+    "subject": "Física — Calor, temperatura e Termodinâmica",
+    "teacher": "Prof. Gustavo",
+    "female": false,
+    "shirt": "#151515",
+    "lines": [
+      "Temperatura se relaciona ao estado térmico, enquanto calor é energia em trânsito.",
+      "Condução, convecção e irradiação são processos diferentes de transferência de calor.",
+      "Mudanças de temperatura e de estado físico envolvem propriedades dos materiais.",
+      "As leis da Termodinâmica limitam processos e o rendimento de máquinas.",
+      "Esses conhecimentos apoiam escolhas sobre clima, habitação, alimentação e consumo."
+    ],
+    "summary": "Calor flui espontaneamente do corpo mais quente para o mais frio. Os processos de troca térmica e as leis da Termodinâmica ajudam a avaliar isolamento, refrigeração, motores e uso responsável de energia.",
+    "qs": [
+      {"q":"Calor é...","o":["Uma substância contida nos corpos","Energia transferida devido a diferença de temperatura","O mesmo que temperatura","Uma medida da quantidade de matéria"],"a":1,"topic":"Calor e temperatura","explanation":"Calor é energia térmica em trânsito entre sistemas com temperaturas diferentes."},
+      {"q":"O Sol aquece a Terra principalmente por...","o":["Condução","Convecção","Irradiação","Contato direto"],"a":2,"topic":"Transferência de calor","explanation":"A radiação eletromagnética transporta energia pelo vácuo entre o Sol e a Terra."},
+      {"q":"Durante a fusão de uma substância pura sob pressão constante, a temperatura...","o":["Permanece constante enquanto há mudança de fase","Aumenta obrigatoriamente","Cai a zero kelvin","Não depende de energia"],"a":0,"topic":"Calor latente","explanation":"A energia recebida é usada na mudança de estado, mantendo a temperatura de fusão constante."},
+      {"q":"Quanto vale 27 °C em kelvin?","o":["0 K","246 K","273 K","300 K"],"a":3,"topic":"Escalas termométricas","explanation":"T(K) = θ(°C) + 273; portanto, 27 °C ≈ 300 K."},
+      {"q":"Uma máquina térmica não pode converter integralmente calor em trabalho em um ciclo porque...","o":["A energia deixa de existir","A segunda lei exige rejeição de calor a outra fonte","A massa sempre aumenta","O atrito é sempre nulo"],"a":1,"topic":"Segunda Lei da Termodinâmica","explanation":"Nenhuma máquina cíclica tem rendimento de 100%; parte da energia é transferida à fonte fria."}
+    ]
+  },
+  {
+    "subject": "Física — Ondas, som e radiação",
+    "teacher": "Prof. Gustavo",
+    "female": false,
+    "shirt": "#151515",
+    "lines": [
+      "Ondas transportam energia sem transportar matéria de forma permanente.",
+      "Frequência, comprimento de onda e velocidade se relacionam por v = λ·f.",
+      "O som é uma onda mecânica e precisa de um meio material para se propagar.",
+      "Ondas eletromagnéticas incluem rádio, luz visível e raios X.",
+      "Tecnologias de comunicação e saúde dependem do uso responsável das radiações."
+    ],
+    "summary": "Ondulatória descreve som, luz e comunicação. Frequência e comprimento de onda diferenciar fenômenos e aplicações, do diagnóstico por ultrassom à transmissão de dados sem fio.",
+    "qs": [
+      {"q":"Uma onda tem frequência de 5 Hz e comprimento de 2 m. Sua velocidade é...","o":["0,4 m/s","2,5 m/s","7 m/s","10 m/s"],"a":3,"topic":"Equação fundamental da ondulatória","explanation":"v = λ·f = 2·5 = 10 m/s."},
+      {"q":"Por que não ouvimos uma explosão no vácuo?","o":["O som não tem energia","O som é uma onda mecânica e precisa de meio material","A luz absorve todo o som","A gravidade impede vibrações"],"a":1,"topic":"Propagação do som","explanation":"Ondas sonoras dependem de vibrações de partículas de um meio material."},
+      {"q":"Uma nota musical mais aguda possui, em geral...","o":["Maior frequência","Maior amplitude obrigatoriamente","Menor velocidade no mesmo meio","Comprimento de onda infinito"],"a":0,"topic":"Altura sonora","explanation":"A altura sonora está associada à frequência: mais agudo significa frequência maior."},
+      {"q":"Qual radiação tem maior frequência?","o":["Ondas de rádio","Micro-ondas","Luz visível","Raios X"],"a":3,"topic":"Espectro eletromagnético","explanation":"Entre as opções, os raios X possuem a maior frequência e energia por fóton."},
+      {"q":"O efeito Doppler explica...","o":["A mudança aparente da frequência quando há movimento relativo","O aumento da massa de uma onda","A ausência de reflexão","A transformação do som em matéria"],"a":0,"topic":"Efeito Doppler","explanation":"A aproximação ou o afastamento entre fonte e observador altera a frequência percebida."}
+    ]
+  },
+  {
+    "subject": "Física — Luz, espelhos e lentes",
+    "teacher": "Prof. Gustavo",
+    "female": false,
+    "shirt": "#151515",
+    "lines": [
+      "A Óptica Geométrica representa a luz por raios em determinadas condições.",
+      "Na reflexão, os ângulos de incidência e reflexão são medidos em relação à normal.",
+      "A refração ocorre quando a luz muda de meio e altera sua velocidade.",
+      "Espelhos e lentes formam imagens usadas em instrumentos e na visão.",
+      "Modelos ópticos apoiam câmeras, fibras ópticas e correção de defeitos da visão."
+    ],
+    "summary": "Reflexão, refração e formação de imagens explicam desde espelhos até telescópios e fibras ópticas. A Óptica conecta investigação científica, tecnologia e saúde.",
+    "qs": [
+      {"q":"Na reflexão especular, o ângulo de incidência é...","o":["Igual ao ângulo de reflexão","O dobro do ângulo de reflexão","Sempre 90°","Medido em relação ao espelho"],"a":0,"topic":"Leis da reflexão","explanation":"Os ângulos de incidência e reflexão têm a mesma medida em relação à normal."},
+      {"q":"Um raio incide com 30° em relação à normal. Qual é o ângulo de reflexão?","o":["15°","30°","60°","90°"],"a":1,"topic":"Reflexão","explanation":"Pela lei da reflexão, o ângulo refletido também mede 30°."},
+      {"q":"A refração está associada principalmente...","o":["À mudança de velocidade da luz ao passar para outro meio","Ao retorno obrigatório da luz ao meio de origem","À criação de fótons no espelho","À transformação da luz em som"],"a":0,"topic":"Refração","explanation":"A velocidade de propagação muda entre meios, podendo alterar a direção do raio."},
+      {"q":"Qual lente é usada para corrigir a miopia?","o":["Convergente","Divergente","Cilíndrica opaca","Nenhuma lente"],"a":1,"topic":"Visão e lentes","explanation":"A lente divergente ajuda a deslocar a imagem dos objetos distantes para a retina."},
+      {"q":"A fibra óptica transmite luz por longas distâncias utilizando principalmente...","o":["Reflexão interna total","Convecção","Efeito fotoelétrico","Atração gravitacional"],"a":0,"topic":"Instrumentos e tecnologia óptica","explanation":"A geometria e os índices de refração mantêm a luz guiada por sucessivas reflexões internas."}
+    ]
+  },
+  {
+    "subject": "Física — Cargas elétricas e circuitos",
+    "teacher": "Prof. Gustavo",
+    "female": false,
+    "shirt": "#151515",
+    "lines": [
+      "Cargas elétricas interagem por forças atrativas ou repulsivas.",
+      "Corrente elétrica é o movimento organizado de portadores de carga.",
+      "A Lei de Ohm relaciona tensão, corrente e resistência em resistores ôhmicos.",
+      "Associações em série e paralelo produzem efeitos diferentes nos circuitos.",
+      "Potência elétrica e segurança são fundamentais para interpretar o consumo residencial."
+    ],
+    "summary": "Eletrostática e Eletrodinâmica explicam cargas, corrente, tensão, resistência e consumo. Esses modelos permitem dimensionar circuitos e avaliar riscos e eficiência de aparelhos.",
+    "qs": [
+      {"q":"Cargas elétricas de sinais opostos...","o":["Repelem-se","Atraem-se","Não interagem","Perdem imediatamente a carga"],"a":1,"topic":"Eletrostática","explanation":"Cargas de sinais opostos se atraem; cargas de mesmo sinal se repelem."},
+      {"q":"Um resistor de 20 Ω é submetido a 10 V. Qual é a corrente?","o":["0,5 A","2 A","20 A","200 A"],"a":0,"topic":"Lei de Ohm","explanation":"I = U/R = 10/20 = 0,5 A."},
+      {"q":"Duas lâmpadas ligadas em paralelo a uma rede residencial ficam submetidas...","o":["À mesma tensão nominal da rede","Sempre à metade da tensão","À corrente necessariamente nula","À mesma resistência de um fio ideal"],"a":0,"topic":"Circuitos em paralelo","explanation":"Elementos em paralelo têm a mesma diferença de potencial entre seus terminais."},
+      {"q":"Um chuveiro de 2.200 W fica ligado por 0,5 h. Qual energia consome?","o":["0,55 kWh","1,1 kWh","2,2 kWh","4,4 kWh"],"a":1,"topic":"Consumo de energia elétrica","explanation":"E = P·t = 2,2 kW·0,5 h = 1,1 kWh."},
+      {"q":"O disjuntor desarma numa sobrecorrente principalmente para...","o":["Aumentar a tensão","Reduzir a resistência dos aparelhos","Interromper o circuito e reduzir riscos","Criar energia elétrica"],"a":2,"topic":"Segurança elétrica","explanation":"A interrupção limita aquecimento, incêndios e danos causados por corrente excessiva."}
+    ]
+  },
+  {
+    "subject": "Física — Magnetismo e indução eletromagnética",
+    "teacher": "Prof. Gustavo",
+    "female": false,
+    "shirt": "#151515",
+    "lines": [
+      "Correntes elétricas e ímãs produzem campos magnéticos.",
+      "Uma carga em movimento pode sofrer força magnética.",
+      "A variação do fluxo magnético pode induzir força eletromotriz.",
+      "Geradores e transformadores aplicam a indução eletromagnética.",
+      "A geração e a distribuição de energia envolvem escolhas ambientais e sociais."
+    ],
+    "summary": "O Eletromagnetismo conecta eletricidade e magnetismo. A indução torna possível gerar e transmitir energia, acionar motores e desenvolver tecnologias essenciais à sociedade.",
+    "qs": [
+      {"q":"Uma corrente elétrica em um fio retilíneo produz ao redor dele...","o":["Um campo magnético","Um campo gravitacional nulo","Ausência de energia","Uma carga nuclear positiva"],"a":0,"topic":"Campo magnético","explanation":"Correntes elétricas produzem campo magnético ao redor dos condutores."},
+      {"q":"Num eletroímã, o núcleo de ferro serve principalmente para...","o":["Impedir a passagem de corrente","Intensificar o campo magnético","Transformar magnetismo em massa","Eliminar o campo das espiras"],"a":1,"topic":"Eletroímãs","explanation":"O material ferromagnético intensifica o campo produzido pela bobina."},
+      {"q":"Segundo a indução eletromagnética, surge corrente induzida quando...","o":["O fluxo magnético pela espira varia","A espira está sempre parada num campo uniforme","A resistência é infinita","O campo elétrico é zero em todo o espaço"],"a":0,"topic":"Lei de Faraday","explanation":"A variação do fluxo magnético induz força eletromotriz e pode produzir corrente."},
+      {"q":"O princípio de funcionamento de um gerador é converter principalmente...","o":["Energia térmica em massa","Energia mecânica em energia elétrica","Energia elétrica em ausência de movimento","Luz em força nuclear"],"a":1,"topic":"Geração de energia","explanation":"Turbina e gerador transformam energia de movimento em energia elétrica por indução."},
+      {"q":"Um transformador comum funciona com...","o":["Corrente contínua constante apenas","Corrente alternada e fluxo magnético variável","Cargas paradas sem campo","Ausência de bobinas"],"a":1,"topic":"Transmissão de energia","explanation":"A corrente alternada produz fluxo variável, permitindo transferir energia entre bobinas."}
+    ]
+  },
+  {
+    "subject": "Física — Física Moderna, ciência e sociedade",
+    "teacher": "Prof. Gustavo",
+    "female": false,
+    "shirt": "#151515",
+    "lines": [
+      "A Física Moderna ampliou os modelos clássicos para escalas atômicas e altas velocidades.",
+      "O efeito fotoelétrico evidencia a quantização da energia luminosa.",
+      "A energia de um fóton depende de sua frequência.",
+      "Fusão e fissão nuclear envolvem transformações de massa e energia.",
+      "Avaliar evidências, riscos e benefícios faz parte da formação científica e cidadã."
+    ],
+    "summary": "Modelos quânticos e nucleares explicam tecnologias como sensores, LEDs, energia nuclear e exames médicos. O conhecimento científico deve ser usado com avaliação crítica de evidências, riscos e impactos.",
+    "qs": [
+      {"q":"No efeito fotoelétrico, a emissão de elétrons depende principalmente...","o":["Da frequência da radiação incidente","Apenas da cor do metal observada","Da massa total da lâmpada","Da temperatura do ambiente externo"],"a":0,"topic":"Efeito fotoelétrico","explanation":"Cada material possui frequência mínima; acima dela, fótons podem liberar elétrons."},
+      {"q":"A energia de um fóton é diretamente proporcional...","o":["À sua amplitude mecânica","À sua frequência","Ao tamanho da fonte","À velocidade do observador terrestre"],"a":1,"topic":"Quantização da energia","explanation":"E = h·f: maior frequência significa maior energia do fóton."},
+      {"q":"Na fissão nuclear, ocorre...","o":["União de núcleos leves","Divisão de núcleos pesados","Mudança de estado físico da água","Apenas uma reação química"],"a":1,"topic":"Energia nuclear","explanation":"A fissão divide núcleos pesados e libera energia, nêutrons e novos núcleos."},
+      {"q":"A energia do Sol é produzida predominantemente por...","o":["Fusão de núcleos de hidrogênio","Combustão de oxigênio","Fissão de urânio","Atrito entre planetas"],"a":0,"topic":"Fusão nuclear","explanation":"No núcleo solar, reações de fusão transformam hidrogênio em hélio e liberam energia."},
+      {"q":"Qual atitude representa uma análise científica de uma nova tecnologia?","o":["Aceitar qualquer promessa sem dados","Rejeitar toda inovação","Comparar evidências, benefícios, riscos e impactos","Considerar apenas a opinião mais popular"],"a":2,"topic":"Ciência, tecnologia e sociedade","explanation":"A avaliação responsável usa evidências e considera consequências sociais, ambientais e éticas."}
+    ]
+  }
+]

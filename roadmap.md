@@ -1,11 +1,13 @@
 # Roadmap — escola + paintball
 
 ## Nova disciplina, lobby e painel docente
-- [ ] Adicionar “Física” no 3°C com questões gerais de todo o ensino médio alinhadas à BNCC.
-- [ ] Modernizar e aliviar o lobby; remover novidades e recordes gerais.
-- [ ] Criar painel exclusivo do administrador com progresso e alunos online.
-- [ ] Permitir gerenciar questões e editar XP, fichas e progresso dos alunos com validação no servidor.
-- [ ] Testar regras, acesso administrativo, lobby e painel no navegador.
+- [x] Adicionar “Física” no 3°C com questões gerais de todo o ensino médio alinhadas à BNCC.
+- [x] Modernizar e aliviar o lobby; remover novidades e recordes gerais.
+- [x] Criar painel exclusivo do administrador com progresso e alunos online.
+- [x] Permitir gerenciar questões e editar XP, fichas e progresso dos alunos com validação no servidor.
+- [x] Testar regras, acesso administrativo, lobby e painel no navegador.
+
+Validação: 27 testes passaram e a verificação de tipos terminou sem erros. No navegador, Física abriu no 3°C com Prof. Gustavo, 10 dias e 5 questões no primeiro dia; novidades e recordes não aparecem. O atalho abre `/professor`. A conta administrativa carregou alunos e 50 questões, editou o aluno temporário para 321 XP, 87 fichas, dia 4 e 19 acertos, e criou/excluiu uma questão. Uma questão personalizada substituiu o conteúdo da aula. Conta comum foi bloqueada. Todas as contas e questões temporárias foram removidas.
 
 ## Desempenho da escola
 - [x] Otimizar sombras de móveis cobertos e personagens próximos.

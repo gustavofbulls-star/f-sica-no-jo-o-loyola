@@ -19,7 +19,7 @@
     var tag=label(n.displayName);g.scene.add(tag);r=remotes[data.user_id]={npc:n,tag:tag,target:p,updated:performance.now(),bubble:null,bubbleT:0};return r;
   };
   var attach=function(g,data){
-    O=data;O.joinedAt=performance.now();var s=data.save&&data.save.snapshot;var p=s&&s.progress;
+    O=data;O.joinedAt=performance.now();window.__JL_QUESTION_OVERRIDES=data.questions||[];var s=data.save&&data.save.snapshot;var p=s&&s.progress;
     g.avatarProfile.name=data.profile.nickname;
     if(s&&s.storage)Object.keys(s.storage).forEach(function(k){if(s.storage[k]!==null)localStorage.setItem(k,s.storage[k]);});
     if(p){g.completedMissions=new Set(p.completed_missions||[]);g.completedExperiments=new Set(p.completed_experiments||[]);g.discoveries=new Set(p.discoveries||[]);}

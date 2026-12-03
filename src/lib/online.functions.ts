@@ -25,7 +25,8 @@ export const enterOnline = createServerFn({method:'POST'}).middleware([requireSu
     if(error)throw new Error('Não foi possível carregar sua conta.');
     const {data:save}=await context.supabase.from('player_saves').select('*').eq('user_id',context.userId).maybeSingle();
     const {data:admin}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
-    return { profile,save,admin:!!admin,clock:schoolClock(Date.now()),serverTime:Date.now() };
+    const {data:questions}=await context.supabase.from('question_overrides').select('*').order('day').order('position').limit(1000);
+    return { profile,save,admin:!!admin,questions:questions??[],clock:schoolClock(Date.now()),serverTime:Date.now() };
   });
 
 export const saveOnline = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
