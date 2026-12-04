@@ -294,6 +294,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_user_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       consume_signup_attempt: { Args: { _key: string }; Returns: boolean }
       has_role: {
         Args: {

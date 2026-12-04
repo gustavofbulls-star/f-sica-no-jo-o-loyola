@@ -12,6 +12,7 @@ PUBLIC = ROOT.parent / 'public'
 ADAPTER = ROOT / 'host/integration/online.js'
 PERFORMANCE = ROOT / 'host/integration/school-performance.js'
 CONTENT = ROOT / 'host/integration/school-content.js'
+EXTRAS = ROOT / 'host/integration/school-extras.js'
 PHYSICS = ROOT / 'host/physics-lessons.json'
 LAZY_IMPORT = re.compile(r'import\("/online/online\.js\?v=[0-9a-f]{8,16}"\)')
 
@@ -64,6 +65,42 @@ def optimize_school(school):
     return school + '\n;\n' + PERFORMANCE.read_text()
 
 
+AURA_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3CradialGradient id='a'%3E%3Cstop offset='0' stop-color='%23fff3b0'/%3E%3Cstop offset='.5' stop-color='%23f2b51c' stop-opacity='.8'/%3E%3Cstop offset='1' stop-color='%23f2b51c' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='20' cy='21' rx='15' ry='18' fill='url(%23a)'/%3E%3Ccircle cx='20' cy='12' r='4' fill='%23fff8dc'/%3E%3Cpath d='M15 17h10l-1 13h-8z' fill='%23fff8dc'/%3E%3Ccircle cx='8' cy='10' r='1.3' fill='%23fff'/%3E%3Ccircle cx='32' cy='16' r='1.1' fill='%23fff'/%3E%3Ccircle cx='30' cy='31' r='1.3' fill='%23fff'/%3E%3C/svg%3E"
+
+
+def add_school_extras(school):
+    # Inverted Loyola: the baseball bat now waits in the starting 3°C room.
+    room = '{ x0: 2.0, x1: 12.0, z0: 2.2, z1: 8.2 }'
+    patches = [
+        ('add("taco", "taco de beisebol", gb, ROOM3B, 0)', 'add("taco", "taco de beisebol", gb, ' + room + ', 0)'),
+        ('{ k: "arma", t: "Encontre uma arma no 3°B", hint: "Corra até o 3°B: alguém deixou coisas jogadas no chão." }',
+         '{ k: "arma", t: "Pegue o taco de beisebol no 3°C", hint: "O taco de beisebol está aqui no 3°C. Siga o rastro no chão e pegue-o (E)." }'),
+        ('return it ? V(it.x, it.y, it.z) : V(5, 0, 35); }', 'return it ? V(it.x, it.y, it.z) : V(7, 0, 5); }'),
+        ('think(g, "Esse é o 3°C... mas tudo está podre. Que lugar é esse?! Preciso achar uma arma.")',
+         'think(g, "Esse é o 3°C... mas tudo está podre. Que lugar é esse?! Tem um taco de beisebol aqui na sala — preciso pegar!")'),
+        ('say(g, "🗡️ Vá até a sala do 3°B pegar uma arma! Aqui no 3°C, com a porta fechada, você está a salvo — mas assim que sair os monstros vão sentir você. Abra a porta (E) e siga o rastro no chão.", 8); showTag("PEGUE UMA ARMA NO 3°B", "Abra a porta do 3°C (E) e siga o rastro até o 3°B", 5);',
+         'say(g, "🏏 Pegue o taco de beisebol aqui no 3°C! Siga o rastro no chão até ele e aperte E. Com a porta fechada você está a salvo — mas assim que sair os monstros vão sentir você.", 8); showTag("PEGUE O TACO DE BEISEBOL", "Ele está aqui no 3°C — siga o rastro no chão", 5);'),
+        # Admin crown / [ADM] tag on remote players, chat and the online list.
+        ('var tag=label(n.displayName);', 'var tag=window.__JL_NAMETAG?window.__JL_NAMETAG(n,data,label):label(n.displayName);'),
+        ("if(m.type==='jl-online-player'){if(window.__JL_TEAM_RECV&&window.__JL_TEAM_RECV(d))return;var r=addRemote(g,d);if(r){r.target=d;",
+         "if(m.type==='jl-online-player'){if(window.__JL_TEAM_RECV&&window.__JL_TEAM_RECV(d))return;var r=addRemote(g,d);if(r){window.__JL_REMOTE_UPD&&window.__JL_REMOTE_UPD(r,d);r.target=d;"),
+        ("window.__JL_CHAT_LINE({who:d.nickname,text:d.text,kind:'online'})", "window.__JL_CHAT_LINE({who:d.nickname,text:d.text,kind:'online',adm:!!d.admin})"),
+        ('{ id: ++g.chatSerial, text: o.text, who: o.who, kind: o.kind, act: o.act }', '{ id: ++g.chatSerial, text: o.text, who: o.who, kind: o.kind, act: o.act, adm: window.__JL_IS_ADM_LINE ? window.__JL_IS_ADM_LINE(o) : false }'),
+        ('(c === "o" ? "<i>☁</i>" : "") + "<b>" + esc(e.who)', '(c === "o" ? "<i>☁</i>" : "") + "<b>" + (e.adm ? window.__JL_ADM_HTML : "") + esc(e.who)'),
+        ('\'<div class="row"><span><b>\' + esc(p.nickname)', '\'<div class="row"><span><b>\' + (p.admin ? window.__JL_ADM_HTML : "") + esc(p.nickname)'),
+        ('O=data;O.joinedAt=performance.now();', 'O=data;O.joinedAt=performance.now();window.__JL_ME={admin:!!data.admin,nick:data.profile.nickname};'),
+        ('nickname:O.profile.nickname,hidden:inv,inst:TM?', 'nickname:O.profile.nickname,aura:!!window.__JL_AURA_ON,hidden:inv,inst:TM?'),
+        # Golden aura: admin-only back-slot item.
+        ("'jordanRosa','jordanVermelho'];", "'jordanRosa','jordanVermelho','aura'];"),
+        ('na lateral.`)],hy=[', 'na lateral.`),{id:`aura`,name:`Aura Dourada`,slot:`cape`,legendary:!0,healthLoss:0,needsSpeed:0,examine:`Aura dourada e animada do administrador do Loyola. Vai no lugar da capa e brilha mais quando você se move.`}],hy=['),
+        ('var tS={', 'var tS={aura:"' + AURA_ICON + '",'),
+    ]
+    for before, after in patches:
+        assert school.count(before) == 1, f'v10 extras hook changed: {before}'
+        school = school.replace(before, after)
+    return school + '\n;\n' + EXTRAS.read_text()
+
+
 def publish_import():
     # The upload stays read-only import material; only public/ is rewritten.
     for folder in ['assets', 'pb']:
@@ -78,7 +115,7 @@ def publish_import():
     bundles = sorted((SOURCE / 'assets').glob('index-loyola-*.js'))
     assert len(bundles) == 1, [b.name for b in bundles]
     bundle = bundles[0]
-    school = add_school_content(optimize_school(bundle.read_text()))
+    school = add_school_extras(add_school_content(optimize_school(bundle.read_text())))
 
     matches = list(LAZY_IMPORT.finditer(school))
     assert len(matches) == 1, len(matches)

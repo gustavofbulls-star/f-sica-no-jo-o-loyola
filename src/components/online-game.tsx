@@ -21,6 +21,7 @@ export function OnlineGame() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [duels, setDuels] = useState<Duel[]>([]);
   const userRef = useRef<User | null>(null), onlineRef = useRef(false);
+  const admins = useRef(new Set<string>());
   const nickname = useRef(''), activeRef = useRef<Duel | null>(null);
   const started = useRef(''), finished = useRef(''), prompted = useRef(new Set<string>());
   const schoolChannel = useRef<RealtimeChannel | null>(null), duelChannel = useRef<RealtimeChannel | null>(null);
@@ -32,7 +33,7 @@ export function OnlineGame() {
   const status = () => post('jl-net-status', {
     loggedIn: !!userRef.current, online: onlineRef.current,
     nickname: nickname.current || userRef.current?.user_metadata?.['nickname'] || '', count: players.length,
-    players: players.map(p => ({ ...p, me: p.user_id === userRef.current?.id })),
+    players: players.map(p => ({ ...p, admin: admins.current.has(p.user_id), me: p.user_id === userRef.current?.id })),
   });
   const setAccount = (account: User | null) => { userRef.current = account; setUser(account); };
   const join = async () => {
@@ -121,22 +122,24 @@ export function OnlineGame() {
     const uid = user.id; let disposed = false;
     const chat = supabase.channel('loyola-chat-' + uid).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'game_chat' }, ({ new: row }) => {
       // v6 displays the sender's own message immediately.
-      if (row['user_id'] !== uid) post('jl-online-chat', row);
+      if (row['user_id'] !== uid) post('jl-online-chat', { ...row, admin: admins.current.has(String(row['user_id'])) });
     }).subscribe();
     const db = supabase.channel('loyola-duels-' + uid).on('postgres_changes', { event: '*', schema: 'public', table: 'duels' }, ({ new: row }) => {
       const d = row as Duel;
       if (d.id && (d.host_id === uid || d.guest_id === uid)) setDuels(old => [d, ...old.filter(x => x.id !== d.id)]);
     }).subscribe();
     const school = supabase.channel('loyola-school-v1').on('broadcast', { event: 'movement' }, ({ payload }) => {
-      if (payload.user_id !== uid) post('jl-online-player', payload);
+      if (payload.user_id !== uid) { const admin = admins.current.has(String(payload.user_id)); post('jl-online-player', { ...payload, admin, aura: admin && !!payload.aura }); }
     }).subscribe();
     schoolChannel.current = school;
     const refresh = async () => {
+      const { data: ids } = await supabase.rpc('admin_user_ids');
+      admins.current = new Set((ids ?? []).map(String));
       const [{ data: roster }, rows] = await Promise.all([
         supabase.from('online_players').select('user_id,nickname,room,state').gte('updated_at', new Date(Date.now() - 20000).toISOString()), list(),
       ]);
       if (disposed) return;
-      setPlayers(roster ?? []); post('jl-online-roster', roster ?? []); setDuels(rows ?? []);
+      setPlayers(roster ?? []); post('jl-online-roster', (roster ?? []).map(p => ({ ...p, admin: admins.current.has(p.user_id) }))); setDuels(rows ?? []);
     };
     void refresh().catch(() => line('Não foi possível atualizar a lista de colegas.'));
     const timer = setInterval(() => void refresh().catch(() => {}), 5000);
