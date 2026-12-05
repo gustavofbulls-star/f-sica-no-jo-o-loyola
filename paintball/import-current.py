@@ -13,6 +13,7 @@ ADAPTER = ROOT / 'host/integration/online.js'
 PERFORMANCE = ROOT / 'host/integration/school-performance.js'
 CONTENT = ROOT / 'host/integration/school-content.js'
 EXTRAS = ROOT / 'host/integration/school-extras.js'
+MOTION = ROOT / 'host/integration/school-motion.js'
 PHYSICS = ROOT / 'host/physics-lessons.json'
 LAZY_IMPORT = re.compile(r'import\("/online/online\.js\?v=[0-9a-f]{8,16}"\)')
 
@@ -101,6 +102,23 @@ def add_school_extras(school):
     return school + '\n;\n' + EXTRAS.read_text()
 
 
+def add_school_motion(school):
+    # Run after optimize_school: two NPC heading patches target its rewritten lines.
+    patches = [
+        # Classroom chair backrest leaned forward while its uprights lean back.
+        ('.multiply(new Bt().setFromAxisAngle(new U(1,0,0),.14))', '.multiply(new Bt().setFromAxisAngle(new U(1,0,0),-.14))'),
+        ('u=Um(n,{t:this.time,phase:o,rate:a,', 'u=Um(n,{t:this.time,phase:window.__JL_STRIDE(this,o,e),rate:a,'),
+        ('this.avatarMesh&&(this.avatarMesh.rotation.y=t.yaw)', 'this.avatarMesh&&(this.avatarMesh.rotation.y=window.__JL_BODY_YAW(this))'),
+        ('this.avatarMesh.rotation.set(0,t.yaw,0);let i=new U(t.x,t.y+1.05', 'this.avatarMesh.rotation.set(0,window.__JL_BODY_YAW_R(this),0);let i=new U(t.x,t.y+1.05'),
+        ('n.mesh.position.y=n.y+g,n.mesh.rotation.set(0,n.yaw,0)', 'n.mesh.position.y=n.y+g,n.mesh.rotation.set(0,window.__JL_NPC_YAW(this,n),0)'),
+        ('window.__JL_SKIP_NPC_POSE(this,n)){n.mesh.rotation.y=n.yaw;continue}', 'window.__JL_SKIP_NPC_POSE(this,n)){n.mesh.rotation.y=window.__JL_NPC_YAW(this,n);continue}'),
+    ]
+    for before, after in patches:
+        assert school.count(before) == 1, f'v10 motion hook changed: {before}'
+        school = school.replace(before, after)
+    return school + '\n;\n' + MOTION.read_text()
+
+
 def publish_import():
     # The upload stays read-only import material; only public/ is rewritten.
     for folder in ['assets', 'pb']:
@@ -115,7 +133,7 @@ def publish_import():
     bundles = sorted((SOURCE / 'assets').glob('index-loyola-*.js'))
     assert len(bundles) == 1, [b.name for b in bundles]
     bundle = bundles[0]
-    school = add_school_extras(add_school_content(optimize_school(bundle.read_text())))
+    school = add_school_extras(add_school_content(add_school_motion(optimize_school(bundle.read_text()))))
 
     matches = list(LAZY_IMPORT.finditer(school))
     assert len(matches) == 1, len(matches)
