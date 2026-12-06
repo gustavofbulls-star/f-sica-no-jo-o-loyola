@@ -40,6 +40,37 @@
   }
   function renderYaw(g) { return g.player.yaw + P.off; }
 
+  // Keep the imported mocap and foot-contact solution, then soften joint transitions.
+  // Cached quaternions avoid allocations per frame; seated/actions keep their exact poses.
+  var previousMocap = window.__JL_MOCAP, poses = new WeakMap();
+  var joints = ['hips', 'spine', 'chest', 'head', 'shL', 'shR', 'elL', 'elR', 'thL', 'thR', 'knL', 'knR', 'anL', 'anR'];
+  window.__JL_MOCAP = function (rig, input, ret) {
+    if (previousMocap) ret = previousMocap(rig, input, ret);
+    if (!rig || !rig.bones) return ret;
+    if (input.seated || input.busy || window.__JL_MOCAP_OFF) { poses.delete(rig); return ret; }
+    var st = poses.get(rig), now = input.t || 0;
+    if (!st) { st = { time: now, joints: {} }; poses.set(rig, st); }
+    var delta = now - st.time, dt = Math.max(0, Math.min(.1, delta)); st.time = now;
+    var walk = Math.max(0, Math.min(1, input.walk || 0));
+    // A gentle pelvis roll and counter-sway make weight transfer read clearly.
+    if (walk > .02) {
+      var wave = Math.sin(input.phase || 0) * walk;
+      rig.bones.hips.rotation.z *= .7;
+      rig.bones.spine.rotation.z -= wave * .012;
+      rig.bones.chest.rotation.y *= .85;
+    }
+    joints.forEach(function (key) {
+      var bone = rig.bones[key]; if (!bone) return;
+      var cached = st.joints[key];
+      if (!cached) { st.joints[key] = bone.quaternion.clone(); return; }
+      if (delta <= 0 || delta > .15) { cached.copy(bone.quaternion); return; }
+      // Feet respond faster than shoulders to preserve heel/toe contact.
+      var rate = /^(an|kn|th)/.test(key) ? 32 : key === 'head' ? 18 : 22;
+      cached.slerp(bone.quaternion, 1 - Math.exp(-dt * rate)); bone.quaternion.copy(cached);
+    });
+    return ret;
+  };
+
   // NPCs: remote players face where they walk; seated staff-room teachers face the table.
   var npcState = new WeakMap(), STAFF = /^arrived:staff-recess-(\d+)$/;
   function npcYaw(g, n) {

@@ -1,5 +1,13 @@
 # Roadmap — escola + paintball
 
+## Caminhada e equipamentos animados
+- [x] Refinar transições e apoio da caminhada de jogadores e NPCs sem mudar a simulação.
+- [x] Refinar a aura dourada com efeitos suaves e custo visual limitado.
+- [x] Criar “skill cape de física” com átomo, tecido animado e concessão à mochila administrativa.
+- [x] Testar equipamentos, animações e renderização no jogo.
+
+Validação: 29 testes passaram; a conta temporária com papel administrativo recebeu a capa e a aura, vestiu ambas no motor real e alternou entre elas sem erros. Capturas confirmaram tecido com átomo e aura dourada em terceira pessoa; teste automatizado confirmou movimento da barra e fixação nos ombros. A caminhada completa, dois jogadores simultâneos e desempenho no computador escolar não foram conferidos nesta rodada. Conta temporária e seus registros foram limpos. Prévia atualizada; publicação e ZIP não solicitados nesta rodada.
+
 ## Nova disciplina, lobby e painel docente
 - [x] Adicionar “Física” no 3°C com questões gerais de todo o ensino médio alinhadas à BNCC.
 - [x] Modernizar e aliviar o lobby; remover novidades e recordes gerais.

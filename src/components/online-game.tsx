@@ -129,7 +129,7 @@ export function OnlineGame() {
       if (d.id && (d.host_id === uid || d.guest_id === uid)) setDuels(old => [d, ...old.filter(x => x.id !== d.id)]);
     }).subscribe();
     const school = supabase.channel('loyola-school-v1').on('broadcast', { event: 'movement' }, ({ payload }) => {
-      if (payload.user_id !== uid) { const admin = admins.current.has(String(payload.user_id)); post('jl-online-player', { ...payload, admin, aura: admin && !!payload.aura }); }
+      if (payload.user_id !== uid) { const admin = admins.current.has(String(payload.user_id)); post('jl-online-player', { ...payload, admin, aura: admin && !!payload.aura, physicsCape: admin && !!payload.physicsCape }); }
     }).subscribe();
     schoolChannel.current = school;
     const refresh = async () => {

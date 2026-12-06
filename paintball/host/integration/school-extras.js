@@ -14,7 +14,7 @@
   };
   // Remote name tag; admins get a crown and a dark-gold [ADM] prefix.
   window.__JL_NAMETAG = function (n, data, label) {
-    var admin = !!(data && data.admin), r = { npc: n, aura: !!(data && data.aura), admin: admin };
+    var admin = !!(data && data.admin), r = { npc: n, aura: !!(admin && data.aura), cape: !!(admin && data.physicsCape), admin: admin };
     REMOTES.push(r);
     if (!admin) { r.tag = label(n.displayName); n.__jlR = r; return r.tag; }
     var t = T(), c = document.createElement('canvas'); c.width = 640; c.height = 96; var x = c.getContext('2d');
@@ -28,7 +28,7 @@
     r.tag = sp; n.__jlR = r; return sp;
   };
   var REMOTES = [];
-  window.__JL_REMOTE_UPD = function (r, d) { if (r && r.npc && r.npc.__jlR) r.npc.__jlR.aura = !!(d && d.admin && d.aura); };
+  window.__JL_REMOTE_UPD = function (r, d) { if (r && r.npc && r.npc.__jlR) { r.npc.__jlR.aura = !!(d && d.admin && d.aura); r.npc.__jlR.cape = !!(d && d.admin && d.physicsCape); } };
 
   // ---------- Aura ----------
   var flameTex = null, dotTex = null, discTex = null;
@@ -36,10 +36,11 @@
   var textures = function () {
     if (flameTex) return;
     flameTex = mkTex(128, 256, function (x, w, h) {
-      for (var i = 0; i < 14; i++) {
-        var cx = Math.random() * w, bw = 4 + Math.random() * 10, y0 = Math.random() * h, len = 60 + Math.random() * 140;
-        var g = x.createLinearGradient(0, y0, 0, y0 + len); g.addColorStop(0, 'rgba(255,200,60,0)'); g.addColorStop(0.5, 'rgba(255,214,90,.85)'); g.addColorStop(1, 'rgba(255,180,30,0)');
-        x.fillStyle = g; x.fillRect(cx - bw / 2, y0, bw, len); x.fillRect(cx - bw / 2, y0 - h, bw, len);
+      for (var i = 0; i < 9; i++) {
+        var cx = 12 + i * 13, bw = 3 + i % 3, y0 = (i * 67) % h, len = 130 + i % 4 * 25;
+        var g = x.createLinearGradient(0, y0, 0, y0 + len); g.addColorStop(0, 'rgba(255,200,60,0)'); g.addColorStop(.4, 'rgba(255,230,150,.65)'); g.addColorStop(1, 'rgba(255,180,30,0)');
+        x.strokeStyle = g; x.lineWidth = bw; x.lineCap = 'round';
+        for (var copy = -1; copy <= 0; copy++) { var yy = y0 + copy * h; x.beginPath(); x.moveTo(cx - 8, yy); x.bezierCurveTo(cx + 18, yy + len * .3, cx - 15, yy + len * .7, cx, yy + len); x.stroke(); }
       }
       var m = x.createLinearGradient(0, 0, w, 0); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(.25, 'rgba(0,0,0,0)'); m.addColorStop(.75, 'rgba(0,0,0,0)'); m.addColorStop(1, 'rgba(0,0,0,1)');
       x.globalCompositeOperation = 'destination-out'; x.fillStyle = m; x.fillRect(0, 0, w, h);
@@ -48,13 +49,21 @@
     dotTex = mkTex(64, 64, function (x) { var g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,250,220,1)'); g.addColorStop(.3, 'rgba(255,205,70,.9)'); g.addColorStop(1, 'rgba(255,170,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
     discTex = mkTex(128, 128, function (x) { var g = x.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, 'rgba(255,215,90,.55)'); g.addColorStop(.6, 'rgba(255,180,40,.25)'); g.addColorStop(1, 'rgba(255,160,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
   };
-  var N = 70;
+  var N = 48;
   var makeAura = function (scene) {
     textures(); var t = T(), root = new t.Group(), shells = [];
     var fm = new t.Basic({ map: flameTex, transparent: true, depthWrite: false, blending: 2, side: 2, color: '#ffc93c', opacity: 0.75, fog: false });
-    for (var i = 0; i < 9; i++) {
-      var a = i / 9 * Math.PI * 2, p = new t.Mesh(new t.Plane(0.55, 2.0), fm);
-      p.position.set(Math.sin(a) * 0.36, 1.0, Math.cos(a) * 0.36); p.rotation.y = a; p.frustumCulled = false; root.add(p); shells.push(p);
+    for (var i = 0; i < 6; i++) {
+      // Curved ribbons avoid the intersecting flat sheets of the previous aura.
+      var positions = [], uvs = [], indices = [], geo = new t.Geo();
+      for (var row = 0; row <= 12; row++) for (var col = 0; col <= 6; col++) {
+        var v = row / 12, u = col / 6, a = i / 6 * Math.PI * 2 + (u - .5) * 1.05;
+        var radius = .31 + .1 * Math.sin(v * Math.PI) - .12 * v * v;
+        positions.push(Math.sin(a) * radius, v * 1.95, Math.cos(a) * radius); uvs.push(u, v);
+        if (row < 12 && col < 6) { var k = row * 7 + col; indices.push(k, k + 7, k + 1, k + 1, k + 7, k + 8); }
+      }
+      geo.setAttribute('position', new t.Attr(new Float32Array(positions), 3)); geo.setAttribute('uv', new t.Attr(new Float32Array(uvs), 2)); geo.setIndex(indices);
+      var p = new t.Mesh(geo, fm); p.frustumCulled = false; root.add(p); shells.push(p);
     }
     var disc = new t.Mesh(new t.Circle(0.8, 24), new t.Basic({ map: discTex, transparent: true, depthWrite: false, blending: 2, fog: false }));
     disc.rotation.x = -Math.PI / 2; disc.position.y = 0.04; root.add(disc);
@@ -62,9 +71,9 @@
     var pts = new t.Points(geo, new t.PointsMat({ map: dotTex, size: 0.09, transparent: true, depthWrite: false, blending: 2, color: '#ffd76a', fog: false }));
     pts.frustumCulled = false; scene.add(root); scene.add(pts);
     var life = []; for (var k = 0; k < N; k++) life.push({ t: Math.random() * 2, x: 0, y: -999, z: 0, vy: 0 });
-    return { root: root, shells: shells, fm: fm, pts: pts, pos: pos, life: life, px: null, pz: 0, lean: 0, dir: 0 };
+    return { root: root, shells: shells, disc: disc, fm: fm, pts: pts, pos: pos, life: life, px: null, pz: 0, lean: 0, dir: 0 };
   };
-  var dropAura = function (A, scene) { if (!A) return; scene.remove(A.root); scene.remove(A.pts); };
+  var dropAura = function (A, scene) { if (!A) return; scene.remove(A.root); scene.remove(A.pts); A.root.traverse(function(m) { if(m.geometry) m.geometry.dispose(); }); A.fm.dispose(); A.disc.material.dispose(); A.pts.geometry.dispose(); A.pts.material.dispose(); };
   var stepAura = function (A, x, y, z, dt, time, show) {
     A.root.visible = A.pts.visible = show; if (!show) { A.px = null; return; }
     var vx = 0, vz = 0; if (A.px !== null && dt > 0) { vx = (x - A.px) / dt; vz = (z - A.pz) / dt; } A.px = x; A.pz = z;
@@ -75,8 +84,9 @@
     // Lean the flames against the movement.
     A.root.rotateY(A.dir); A.root.rotateX(-A.lean); A.root.rotateY(-A.dir);
     flameTex.offset.y = -time * (0.7 + sp * 0.25);
-    A.fm.opacity = 0.55 + 0.2 * Math.sin(time * 7) + Math.min(0.2, sp * 0.04);
-    A.shells.forEach(function (s, i) { s.scale.y = 1 + 0.08 * Math.sin(time * 5 + i * 1.7) + sp * 0.03; });
+    A.fm.opacity = 0.42 + 0.06 * Math.sin(time * 2.5) + Math.min(0.18, sp * 0.03);
+    A.shells.forEach(function (s, i) { s.scale.y = 1 + 0.055 * Math.sin(time * 3 + i * 1.7) + sp * 0.025; s.rotation.y = .07 * Math.sin(time * 1.8 + i); });
+    A.disc.rotation.set(-Math.PI / 2, 0, 0); A.disc.quaternion.premultiply(A.root.quaternion.clone().invert());
     // Sparks are world-space, so they stream behind a moving player.
     for (var k = 0; k < N; k++) {
       var L = A.life[k]; L.t -= dt;
@@ -90,13 +100,17 @@
   window.__JL_POSTANIM = function (g, dt) {
     if (prevPost) prevPost(g, dt);
     try {
-      TIME += dt; var on = !!(g.equipment && g.equipment.cape && g.equipment.cape.kind === 'aura');
+      dt = Math.min(.05, Math.max(0, dt || 0)); TIME += dt; var kind = g.equipment && g.equipment.cape && g.equipment.cape.kind, on = kind === 'aura';
       window.__JL_AURA_ON = on;
+      window.__JL_CAPE_ON = kind === 'skillCapeFisica';
+      var p = g.player, show = !!(g.avatarMesh && g.avatarMesh.visible);
+      window.__JL_CAPE.step(g, g.playerRig, window.__JL_CAPE_ON, {x:p.x,y:p.y,z:p.z,yaw:g.avatarMesh ? g.avatarMesh.rotation.y : p.yaw}, dt, TIME, show, p.seated);
       if (on && !MY) MY = makeAura(g.scene); if (!on && MY) { dropAura(MY, g.scene); MY = null; }
-      if (MY) { var p = g.player, show = !!(g.avatarMesh && g.avatarMesh.visible) || g.cameraMode === 'third'; stepAura(MY, p.x, p.y, p.z, dt, TIME, show); }
+      if (MY) stepAura(MY, p.x, p.y, p.z, dt, TIME, show);
       for (var i = REMOTES.length - 1; i >= 0; i--) {
         var r = REMOTES[i], m = r.npc && r.npc.mesh, alive = m && m.parent;
-        if (!alive) { dropAura(r.A, g.scene); REMOTES.splice(i, 1); continue; }
+        if (!alive) { dropAura(r.A, g.scene); window.__JL_CAPE.drop(r.npc); REMOTES.splice(i, 1); continue; }
+        window.__JL_CAPE.step(r.npc, r.npc.rig, r.cape && !r.aura, {x:m.position.x,y:m.position.y,z:m.position.z,yaw:m.rotation.y}, dt, TIME, m.visible, r.npc.sit);
         if (r.aura && !r.A) r.A = makeAura(g.scene); if (!r.aura && r.A) { dropAura(r.A, g.scene); r.A = null; }
         if (r.A) stepAura(r.A, m.position.x, m.position.y, m.position.z, dt, TIME, m.visible);
       }

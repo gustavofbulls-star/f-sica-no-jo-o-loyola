@@ -14,6 +14,7 @@ PERFORMANCE = ROOT / 'host/integration/school-performance.js'
 CONTENT = ROOT / 'host/integration/school-content.js'
 EXTRAS = ROOT / 'host/integration/school-extras.js'
 MOTION = ROOT / 'host/integration/school-motion.js'
+CAPE = ROOT / 'host/integration/school-cape.js'
 PHYSICS = ROOT / 'host/physics-lessons.json'
 LAZY_IMPORT = re.compile(r'import\("/online/online\.js\?v=[0-9a-f]{8,16}"\)')
 
@@ -66,6 +67,7 @@ def optimize_school(school):
     return school + '\n;\n' + PERFORMANCE.read_text()
 
 
+CAPE_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M13 4h14l7 32-14 3-14-3z' fill='%2312646a' stroke='%23d5ad4e' stroke-width='2'/%3E%3Cg fill='none' stroke='%23f3d68b' stroke-width='1.2' transform='translate(20 21)'%3E%3Cellipse rx='8' ry='3'/%3E%3Cellipse rx='8' ry='3' transform='rotate(60)'/%3E%3Cellipse rx='8' ry='3' transform='rotate(120)'/%3E%3C/g%3E%3Ccircle cx='20' cy='21' r='2' fill='%23f3d68b'/%3E%3C/svg%3E"
 AURA_ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3CradialGradient id='a'%3E%3Cstop offset='0' stop-color='%23fff3b0'/%3E%3Cstop offset='.5' stop-color='%23f2b51c' stop-opacity='.8'/%3E%3Cstop offset='1' stop-color='%23f2b51c' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='20' cy='21' rx='15' ry='18' fill='url(%23a)'/%3E%3Ccircle cx='20' cy='12' r='4' fill='%23fff8dc'/%3E%3Cpath d='M15 17h10l-1 13h-8z' fill='%23fff8dc'/%3E%3Ccircle cx='8' cy='10' r='1.3' fill='%23fff'/%3E%3Ccircle cx='32' cy='16' r='1.1' fill='%23fff'/%3E%3Ccircle cx='30' cy='31' r='1.3' fill='%23fff'/%3E%3C/svg%3E"
 
 
@@ -90,16 +92,16 @@ def add_school_extras(school):
         ('(c === "o" ? "<i>☁</i>" : "") + "<b>" + esc(e.who)', '(c === "o" ? "<i>☁</i>" : "") + "<b>" + (e.adm ? window.__JL_ADM_HTML : "") + esc(e.who)'),
         ('\'<div class="row"><span><b>\' + esc(p.nickname)', '\'<div class="row"><span><b>\' + (p.admin ? window.__JL_ADM_HTML : "") + esc(p.nickname)'),
         ('O=data;O.joinedAt=performance.now();', 'O=data;O.joinedAt=performance.now();window.__JL_ME={admin:!!data.admin,nick:data.profile.nickname};'),
-        ('nickname:O.profile.nickname,hidden:inv,inst:TM?', 'nickname:O.profile.nickname,aura:!!window.__JL_AURA_ON,hidden:inv,inst:TM?'),
+        ('nickname:O.profile.nickname,hidden:inv,inst:TM?', 'nickname:O.profile.nickname,aura:!!window.__JL_AURA_ON,physicsCape:!!window.__JL_CAPE_ON,hidden:inv,inst:TM?'),
         # Golden aura: admin-only back-slot item.
-        ("'jordanRosa','jordanVermelho'];", "'jordanRosa','jordanVermelho','aura'];"),
-        ('na lateral.`)],hy=[', 'na lateral.`),{id:`aura`,name:`Aura Dourada`,slot:`cape`,legendary:!0,healthLoss:0,needsSpeed:0,examine:`Aura dourada e animada do administrador do Loyola. Vai no lugar da capa e brilha mais quando você se move.`}],hy=['),
-        ('var tS={', 'var tS={aura:"' + AURA_ICON + '",'),
+        ("'jordanRosa','jordanVermelho'];", "'jordanRosa','jordanVermelho','aura','skillCapeFisica'];"),
+        ('na lateral.`)],hy=[', 'na lateral.`),{id:`aura`,name:`Aura Dourada`,slot:`cape`,legendary:!0,healthLoss:0,needsSpeed:0,examine:`Aura dourada e animada do administrador do Loyola. Vai no lugar da capa e brilha mais quando você se move.`},{id:`skillCapeFisica`,name:`skill cape de física`,slot:`cape`,legendary:!0,healthLoss:0,needsSpeed:0,examine:`Capa de Física com bordas douradas e um átomo bordado. Seu tecido acompanha os passos. Equipada no lugar da capa ou da aura.`}],hy=['),
+        ('var tS={', 'var tS={skillCapeFisica:"' + CAPE_ICON + '",aura:"' + AURA_ICON + '",'),
     ]
     for before, after in patches:
         assert school.count(before) == 1, f'v10 extras hook changed: {before}'
         school = school.replace(before, after)
-    return school + '\n;\n' + EXTRAS.read_text()
+    return school + '\n;\n' + CAPE.read_text() + '\n' + EXTRAS.read_text()
 
 
 def add_school_motion(school):
