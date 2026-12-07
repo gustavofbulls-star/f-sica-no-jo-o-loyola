@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="assets/capa-github.png" width="100%" alt="Física no João Loyola">
-</p>
+<img width="2048" height="768" alt="Física no João Loyola_ Aventura 3D" src="https://github.com/user-attachments/assets/c30d9991-f38f-4710-afad-8fe79ac40de5" />
 
 # 🎮 Física no João Loyola
 
