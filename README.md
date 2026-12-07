@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/capa-github.png" width="100%" alt="Física no João Loyola">
+</p>
+
 # 🎮 Física no João Loyola
 
 ### Um jogo educacional 3D que transforma o ambiente escolar em um espaço de exploração, interação e aprendizagem.
