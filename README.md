@@ -110,7 +110,7 @@ Entre seus objetivos estão:
 
 O projeto possui uma versão hospedada online e uma distribuição estática para hospedagem independente.
 
-**Acesse o jogo:** [INSERIR LINK DO JOGO]
+**Acesse o jogo:** https://fisicanojoaoloyola.lovable.app/
 
 ---
 
