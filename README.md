@@ -1,6 +1,5 @@
 <img width="2048" height="768" alt="Física no João Loyola_ Aventura 3D" src="https://github.com/user-attachments/assets/c30d9991-f38f-4710-afad-8fe79ac40de5" />
 
-# 🎮 Física no João Loyola
 
 ### Um jogo educacional 3D que transforma o ambiente escolar em um espaço de exploração, interação e aprendizagem.
 
