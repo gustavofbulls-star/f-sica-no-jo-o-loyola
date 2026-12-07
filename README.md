@@ -112,7 +112,6 @@ Entre seus objetivos estão:
 O projeto possui uma versão hospedada online e uma distribuição estática para hospedagem independente.
 
 **Acesse o jogo:** https://fisicanojoaoloyola.lovable.app/
-
 ---
 
 ## 👨‍💻 Desenvolvimento
@@ -122,5 +121,8 @@ Projeto idealizado e desenvolvido por **Gustavo F. M. de França**, com foco na 
 O projeto é desenvolvido continuamente, recebendo melhorias nos ambientes, nas mecânicas, nos recursos pedagógicos e na experiência dos jogadores.
 
 ---
+Link para baixar e editar o jogo: https://www.mediafire.com/file/jlq6815x7i69hx1/FísicaNoJoãoLoyola.zip/file
+---
 
 *Física no João Loyola — Aprender também pode ser uma aventura.*
+
